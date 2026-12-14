@@ -1,0 +1,43 @@
+# Tredfolio Licensing & Copyright Notice
+
+This repository contains two clearly separated categories of materials:
+
+---
+
+## 1. Open-Source Components (`bridges/` and `docs/`) — MIT License
+
+Copyright (c) 2026 Tredfolio (https://tredfolio.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the open-source broker bridge scripts and protocol documentation located
+exclusively inside the `bridges/` and `docs/` directories of this repository
+(the "Open Components"), to deal in the Open Components without restriction,
+including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Open Components, and to
+permit persons to whom the Open Components are furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Open Components.
+
+THE OPEN COMPONENTS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE OPEN COMPONENTS OR THE USE OR
+OTHER DEALINGS IN THE OPEN COMPONENTS.
+
+---
+
+## 2. Tredfolio Desktop Software & Brand Assets — Proprietary
+
+The **Tredfolio Desktop Application** binaries (`Tredfolio.exe`, installer packages,
+visual K-line matching engine, user interface, brand trademarks, and website
+services distributed via https://tredfolio.com or GitHub Releases) are
+**proprietary commercial software** owned by Tredfolio.
+
+All rights reserved. Redistribution, decompilation, reverse engineering, or
+resale of the Tredfolio Desktop binaries without prior written consent is
+prohibited, except as expressly permitted by applicable law or official
+Tredfolio Terms of Service (https://tredfolio.com/terms.html).
