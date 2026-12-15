@@ -77,3 +77,27 @@ Whenever you open the AI Workspace or save a strategy/trade, Tredfolio refreshes
 ### Multi-AI Tolerant Parsing (`v1.5.7+`)
 
 Starting in **v1.5.7**, Tredfolio also includes a tolerant fallback parser so even if an LLM emits `entryRules` as a JSON array, splits risk rules into nested `stopLossRules` / `takeProfitRules` / `positionSizing` objects, or uses alias keys (`symbol`, `params`, `usage`, `orders`), Tredfolio cleanly normalizes and previews every field with zero data loss.
+
+---
+
+## 4. Regime-Indexed Strategy Reuse (Zero-Rework AI Workflow Efficiency)
+
+When AI assistants or autonomous trading research agents build and refine strategies, a strategy that stops performing when volatility shifts is rarely "broken"—the **market regime** (`marketRegime`, e.g., `Trending Breakout`, `Choppy Range`, `High-Volatility Expansion`, `Pre-News Compression`) has rotated.
+
+Instead of burning tokens and compute reinventing strategies from scratch whenever market cycles shift, AI agents can use Tredfolio as a **Regime-Indexed Strategy Archive**:
+
+1. **Tag & Define Regimes**: Every archived strategy version (`v1.0 → v1.1 → v1.2`) and trade review records explicit `marketRegime` labels, regime definitions, fixed indicators, and permanently frozen historical statistics (trade count, win rate, R-multiple).
+2. **Detect Returning Cycles & Retrieve Proven Baselines**: When the AI detects that current market structure matches a previously archived regime, it queries `strategies_snapshot.json` (directly or via `mcp/tredfolio_mcp_server.py` → `search_strategies_by_regime`) to retrieve the exact regime-matched strategy baseline immediately.
+3. **Iterate Directly Without Starting Over**: Build `v1.2` cleanly on top of the archived baseline instead of re-deriving rules from zero, while Tredfolio keeps all prior version metrics frozen for objective A/B comparison.
+
+---
+
+## 5. Native Model Context Protocol (`MCP`) Integration
+
+An official zero-dependency MIT open-source MCP server is included at [`mcp/tredfolio_mcp_server.py`](../mcp/tredfolio_mcp_server.py) (see [`mcp/README.md`](../mcp/README.md)):
+
+- `get_trader_memory` — Loads `AI_TRADER_MEMORY.md` to eliminate cross-session AI amnesia.
+- `search_strategies_by_regime` — Queries `strategies_snapshot.json` by market regime tag, cycle label, symbol, or indicator.
+- `list_pending_orders` — Reads broker-synced fills awaiting structured review.
+- `submit_review_draft_to_inbox` — Drops a `TREDFOLIO_AI_SYNC_V2` draft into `ai_inbox/` for human preview inside Tredfolio (never writes SQLite directly; never executes trades).
+
