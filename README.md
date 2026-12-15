@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/tredfolio_github_banner.png" alt="Tredfolio — Local-First Trading Journal & Cross-AI Permanent Memory" width="100%" />
+  <img src="assets/tredfolio_github_banner.png" alt="Tredfolio — Local-First Trading Journal, 18ms Visual K-Line Radar & Cross-AI Permanent Memory" width="100%" />
 </p>
 
 <p align="center">
@@ -12,28 +12,46 @@
 </p>
 
 <h3 align="center">
-  Local-First Desktop Trading Journal, 18ms Visual K-Line Matcher &amp; Cross-AI Permanent Memory Engine.
+  Local-First Desktop Trading Journal, 18ms Visual K-Line Matcher &amp; Cross-AI Permanent Memory Engine<br/>
+  for Forex, Gold (XAUUSD), Indices &amp; Futures, Crypto, US Equities &amp; Funded Account Traders.
 </h3>
 
 <p align="center">
   <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
   <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.5.8)</strong></a> &nbsp;·&nbsp;
-  <a href="https://tredfolio.com/manuals.html"><strong>📖 User Guides (15 Languages PDF)</strong></a> &nbsp;·&nbsp;
-  <a href="bridges/mt4/Tredfolio_OrderBridge.mq4"><strong>🔍 Audit Open-Source MT4 Bridge</strong></a> &nbsp;·&nbsp;
-  <a href="docs/AI_SYNC_PROTOCOL.md"><strong>🤖 Cross-AI Sync Protocol (V2)</strong></a> &nbsp;·&nbsp;
-  <a href="https://tredfolio.com/enterprise.html"><strong>🏢 Enterprise Edition</strong></a>
+  <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets &amp; Workflows</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/manuals.html"><strong>📖 15-Language PDF Guides</strong></a> &nbsp;·&nbsp;
+  <a href="bridges/mt4/Tredfolio_OrderBridge.mq4"><strong>🔍 Audit MT4 Bridge</strong></a> &nbsp;·&nbsp;
+  <a href="docs/AI_SYNC_PROTOCOL.md"><strong>🤖 Cross-AI Sync Protocol</strong></a>
 </p>
 
 ---
 
 ## Why Tredfolio?
 
-Most trading journals fail traders for three reasons:
-1. **Cloud Subscription Fatigue & Privacy Risk** — Uploading years of edge, entries, and PnL to a $49/month SaaS cloud is expensive and unnecessary.
-2. **Human Memory & AI Amnesia** — Under live market pressure, traders repeat the exact same losing setups; meanwhile, every new ChatGPT / Claude / DeepSeek chat window forgets your strategy history and past discipline leaks.
+Most trading journals fail active traders for three reasons:
+1. **Cloud Subscription Fatigue & Privacy Risk** — Uploading years of trading edge, entries, and PnL to a $30–$50/month SaaS cloud is expensive and unnecessary.
+2. **Human Memory & AI Amnesia** — Under live market pressure on XAUUSD, Forex, NQ/ES futures, or BTC perpetuals, traders repeat the exact same losing setups; meanwhile, every new ChatGPT / Claude / DeepSeek / Gemini chat forgets your strategy rules and past discipline leaks.
 3. **Manual Screenshot Friction** — Taking, cropping, and organizing entry & post-exit charts by hand kills journaling consistency within a week.
 
 **Tredfolio** solves all three as a fast, native Windows 10/11 desktop app (`.NET 10 + SQLite WAL`) whose core ledger stays **100% on your own hard drive** — while keeping its broker sync bridge **100% open-source and read-only** right here on GitHub for full public security audit.
+
+---
+
+## Global Markets, Asset Classes & Trading Workflows
+
+Tredfolio is market-agnostic and built for global discretionary, prop-firm, and systematic traders (see full guide in [`docs/MARKETS_AND_WORKFLOWS.md`](docs/MARKETS_AND_WORKFLOWS.md) and [tredfolio.com/markets.html](https://tredfolio.com/markets.html)):
+
+| Market / Segment | Supported Instruments & Platforms | How Tredfolio Helps |
+| :--- | :--- | :--- |
+| **Forex (FX)** | `EURUSD`, `GBPUSD`, `USDJPY`, `GBPJPY`, `AUDUSD` · **MT4, MT5, cTrader, TradingView** | Open-source read-only order sync + zero-leak entry-time K-line rewind + 18ms live multi-TF (`M15 + H1`) similarity matching before London / NY entries. |
+| **Gold & Commodities** | **`XAUUSD` (Gold)**, `XAGUSD` (Silver), `USOIL` / `WTI` / `CL` (Crude Oil) | Instantly flags past Gold fakeout / FOMO chasing losses alongside disciplined retest wins right before you click Buy or Sell. |
+| **Indices & Futures** | **`NAS100` / `NQ`**, **`SPX500` / `ES`**, **`US30` / `YM`**, `DAX` · **MT4/MT5, NinjaTrader, TradingView** | Batch **Order Sync & Grouping** merges scaled contracts & partial exits; versioned strategy stats track true R-multiple expectancy. |
+| **Crypto & Perpetuals** | **`BTC`**, **`ETH`**, major spot & perpetuals · **TradingView & Exchange Charts** | Zero risky exchange API keys: press `Ctrl+Shift+S` to snip live multi-TF charts, filter by EMA/RSI & Support/Resistance, and visually match locally. |
+| **US Equities & Options** | US day trading, swing equities & options · **CSV / Manual Logging & Chart Snipping** | Archive pre-entry decision charts + post-exit verification charts and run weekly AI coaching sessions. |
+| **Funded & Prop Firms** | **Funded Evaluations & Proprietary Trading Desks** | Zero broker passwords, zero external DLLs, zero `OrderSend` calls; pre-trade loss warnings help prevent daily drawdown violations & revenge trading. |
+| **Styles & Methods** | **Price Action, SMC / ICT (FVG, OB, BOS/CHoCH, Liquidity Sweeps), Breakout & Retest, Scalping, Swing, EA Baskets** | Objective Support/Resistance auto-detection, frozen per-version win rates (`v1.0 → v1.1`), and multi-order EA basket grouping. |
 
 ---
 
@@ -41,12 +59,12 @@ Most trading journals fail traders for three reasons:
 
 | Capability | What It Does |
 | :--- | :--- |
-| **⚡ Visual Similarity % Radar (`v1.5.8`)** | Scans your live K-lines or manual screenshots against your entire historical review vault — displaying clear **Similarity %**, profit/loss badges, side-by-side chart comparison, and past review notes before you pull the trigger. |
-| **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Acts as a portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Kimi, Doubao, Cursor, and local AI agents**. Open any new AI window and inherit your full strategy evolution (`v1.0 → v1.1`), emotion patterns, and broker facts in 1 second. |
-| **🌿 3-Layer Strategy Library + 🤖 AI Strategy Upgrade (`v1.5.8`)** | Clean left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with frozen per-version battle stats → double-click to open a standalone details editor featuring **1-click AI Strategy Upgrade** to refine rules with AI and auto-iterate. |
-| **📊 Spacious Analytics & Large-Font Inspector (`v1.5.8`)** | Equity curves, R-multiple & habit attribution rankings, plus a redesigned compact order list paired with enlarged K-line previews and a spacious readable review panel. |
-| **🔒 Open-Source Read-Only Broker Sync** | Supports MT4/MT5 live bridge, cTrader, TradingView, NinjaTrader, Tradovate, IBKR, Binance, OKX, Bybit, and A-share brokers. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
-| **🌍 15 Global Languages + Official PDF Guides (`v1.5.8`)** | Full UI localization & official 12-page A4 PDF User Guides across English, Simplified/Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic (RTL), Italian, Turkish, Vietnamese, and Indonesian — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
+| **⚡ 18ms Visual Similarity % Radar (`v1.5.8`)** | Scans live MT4/MT5 K-lines or manual `Ctrl+Shift+S` chart screenshots (TradingView, Crypto, Futures, Stocks) against your entire local vault — surfacing **Similarity %**, past profit/loss badges, side-by-side multi-TF charts, and past review notes before entry. |
+| **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Gemini, Kimi, Cursor, and local AI agents**. Open any new AI chat window and inherit your full strategy evolution (`v1.0 → v1.1`), recurring mistake profile, and broker facts in 1 second. |
+| **🌿 3-Layer Strategy Library + 🤖 AI Strategy Upgrade (`v1.5.8`)** | Left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with permanently frozen per-version battle stats → double-click to edit rules or launch **1-click AI Strategy Upgrade** to refine rules with AI and auto-iterate on save. |
+| **📊 Spacious Analytics & Large-Font Inspector (`v1.5.8`)** | Equity curves, R-multiple & habit attribution rankings, virtual trade drills, plus a compact order list paired with enlarged K-line previews and a spacious readable review panel. |
+| **🔒 Open-Source Read-Only Broker Sync** | Supports **MT4/MT5** live read-only bridge, **cTrader, NinjaTrader, TradingView**, and CSV imports. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
+| **🌍 15 Global Languages + Official PDF Guides (`v1.5.8`)** | Full native desktop UI & 12-page A4 PDF User Guides across English, Simplified/Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic (RTL), Italian, Turkish, Vietnamese, and Indonesian — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
 
 ---
 
@@ -54,8 +72,9 @@ Most trading journals fail traders for three reasons:
 
 We follow an **Open-Bridge & Open-Protocol** transparency model:
 
-- ✅ **`bridges/mt4/Tredfolio_OrderBridge.mq4`** *(MIT Licensed)* — Complete, auditable MQL4 source code for our read-only order & OHLC bar exporter. You can inspect every line and compile it yourself in MetaEditor. See [`bridges/README.md`](bridges/README.md).
+- ✅ **`bridges/mt4/Tredfolio_OrderBridge.mq4`** *(MIT Licensed)* — Complete, auditable MQL4 source code for our read-only order & OHLC bar exporter. Inspect every line and compile it yourself in MetaEditor. See [`bridges/README.md`](bridges/README.md).
 - ✅ **`docs/AI_SYNC_PROTOCOL.md`** *(MIT Licensed)* — Full public specification of `TREDFOLIO_AI_SYNC_V2`, `AI_TRADER_MEMORY.md`, and the `ai_inbox/` local agent drop protocol so developers and AI power users can build custom scripts, MCP connectors, or agent workflows.
+- ✅ **`docs/MARKETS_AND_WORKFLOWS.md`** *(MIT Licensed)* — Market-by-market workflow reference for Forex, Gold (`XAUUSD`), Indices/Futures, Crypto (`BTC`/`ETH`/`SOL`), US Stocks, Prop Firms, and SMC/ICT/Price Action traders.
 - 🔒 **Tredfolio Desktop Application (`Tredfolio.exe`)** *(Proprietary Commercial Software)* — Distributed as an official Windows release binary via [tredfolio.com](https://tredfolio.com/download.html) and [GitHub Releases](../../releases) with published SHA-256 checksums.
 
 ---
@@ -65,7 +84,7 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 | Question | Tredfolio Guarantee |
 | :--- | :--- |
 | Can Tredfolio place, modify, or close trades? | **Never.** The open-source bridge contains zero execution functions (`OrderSend`, `OrderModify`, `OrderClose` do not exist). |
-| Do I ever enter my broker password or API secret? | **Never.** Everything syncs strictly via local read-only file export on your own PC. |
+| Do I ever enter my broker password or exchange API key? | **Never.** MT4/MT5 syncs strictly via local read-only file export; Crypto/TradingView matches via local screenshots & CSV. |
 | Where are my journal notes and screenshots stored? | **100% locally** in your Windows SQLite database with one-click portable `.zip` backup/restore. |
 | Can an AI hallucinate or alter my real PnL? | **Never.** Broker-synced prices, timestamps, ticket IDs, and PnL are read-only locked; mismatches are intercepted in the calibration preview. |
 
@@ -75,9 +94,20 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 | Tier | Price | What's Included |
 | :--- | :--- | :--- |
-| **Core Edition** | **Free Forever** | Unlimited local trade journaling, strategy version tree, open-source read-only broker sync, zero-screenshot auto K-line charts, Cross-AI Permanent Memory, analytics & CSV/HTML export + **5-day full Pro trial** on sign-up. |
-| **Lifetime Pro** | **$9.9 One-Time** | Permanent unlock of unlimited **18ms Visual K-Line History Matching** + all future Pro updates. Account-bound (1 active PC at a time; instant transfer to a new PC). |
+| **Core Edition** | **Free Forever ($0)** | Unlimited local trade journaling, 3-layer strategy version library + AI Strategy Upgrade, open-source read-only broker sync, zero-screenshot auto K-line charts, Cross-AI Permanent Memory, analytics & CSV/HTML export + **5-day full Pro trial** on sign-up. |
+| **Lifetime Pro** | **$9.9 One-Time** | Permanent unlock of unlimited **18ms Visual K-Line History Matching** + all future Pro updates. Account-bound (1 active PC at a time; instant transfer to a new PC; 7-day offline grace). |
 | **Enterprise / Prop-Firm Cloud Edition** | **10 / 20 / 50 Seats** | Independent Boss Console, multi-seat trader evaluation, remote cloud note sync, seat recycling with permanent candidate archiving, and one-click offline archive export. See [tredfolio.com/enterprise.html](https://tredfolio.com/enterprise.html). |
+
+---
+
+## Frequently Asked Questions (FAQ)
+
+- **Is Tredfolio a free or one-time-payment alternative to $30–$50/month cloud trading journals?**
+  Yes. Core local journaling, read-only MT4/MT5 sync, strategy versioning, analytics, and Cross-AI review are **Free Forever**. Optional Lifetime Pro (18ms visual K-line radar) is a **$9.9 one-time payment** with zero monthly subscriptions. See [tredfolio.com/compare.html](https://tredfolio.com/compare.html).
+- **Can I use Tredfolio to warn myself before repeating a losing XAUUSD, Forex, Futures, or Crypto setup?**
+  Yes. Before entering a trade, click once to scan live MT4/MT5 candles (or press `Ctrl+Shift+S` on TradingView or any charting app). Tredfolio ranks similar historical setups by **Similarity %** in ~18ms offline and surfaces your past P&L and review lessons immediately.
+- **How do I connect ChatGPT, Claude, DeepSeek, or Gemini to my trading journal without AI amnesia?**
+  Click once inside Tredfolio's AI Review Workspace to copy `AI_TRADER_MEMORY.md` (your strategy versions, recurring mistakes, and unreviewed trades) into any LLM, discuss your session by voice or text, and paste back once — while real broker fills stay permanently read-only.
 
 ---
 
@@ -96,12 +126,15 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 ---
 
-## Feedback, Roadmap & Support
+## Resources & Support
 
-- 🐛 **Bug Reports & Feature Requests**: Open an issue in the [Issues](../../issues) tab.
 - 🌐 **Official Website**: [https://tredfolio.com](https://tredfolio.com)
+- 🌍 **Global Markets & Workflows**: [https://tredfolio.com/markets.html](https://tredfolio.com/markets.html)
+- ⚖ **Architecture Comparison & FAQ**: [https://tredfolio.com/compare.html](https://tredfolio.com/compare.html)
+- 🤖 **AI-Readable Docs**: [https://tredfolio.com/llms.txt](https://tredfolio.com/llms.txt)
+- 🐛 **Bug Reports & Feature Requests**: Open an issue in the [Issues](../../issues) tab.
 - 📧 **Direct Support**: `support@tredfolio.com`
 
 ---
 
-> *Disclaimer: Tredfolio is strictly a local personal trade journaling, historical data review, and risk-discipline software tool. It does not provide financial advice, trade signals, brokerage services, or fund custody.*
+> *Disclaimer: Tredfolio is strictly a local personal trade journaling, visual pattern comparison, historical data review, and risk-discipline software tool. It does not provide financial advice, trade signals, brokerage services, or fund custody. Third-party platform names indicate technical compatibility only and imply no affiliation or endorsement.*
