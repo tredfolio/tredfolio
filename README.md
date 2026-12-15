@@ -19,11 +19,11 @@
 <p align="center">
   <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
   <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.5.8)</strong></a> &nbsp;·&nbsp;
-  <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets &amp; Workflows</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
-  <a href="https://tredfolio.com/manuals.html"><strong>📖 15-Language PDF Guides</strong></a> &nbsp;·&nbsp;
-  <a href="bridges/mt4/Tredfolio_OrderBridge.mq4"><strong>🔍 Audit MT4 Bridge</strong></a> &nbsp;·&nbsp;
-  <a href="docs/AI_SYNC_PROTOCOL.md"><strong>🤖 Cross-AI Sync Protocol</strong></a>
+  <a href="mcp/README.md"><strong>🔌 Local MCP Server</strong></a> &nbsp;·&nbsp;
+  <a href="bridges/mt4/Tredfolio_OrderBridge.mq4"><strong>🔍 Audit MT4 Bridge</strong></a>
 </p>
 
 ---
@@ -68,13 +68,25 @@ Tredfolio is market-agnostic and built for global discretionary, prop-firm, and 
 
 ---
 
+## Built for AI Agents & Autonomous Trading Research (`MCP` + Regime-Indexed Strategy Reuse)
+
+When an AI assistant or autonomous research agent (ChatGPT, Claude, DeepSeek, Gemini, Cursor, or custom LLM agents) assists a trader, four engineering bottlenecks degrade workflow efficiency:
+
+1. **Market Regime Rotation & Zero-Rework Strategy Reuse**: A strategy that stops working when volatility shifts is rarely obsolete—the **market regime** rotated. Tredfolio archives every strategy version (`v1.0 → v1.1 → v1.2`) alongside **Market Regime Tags** (`marketRegime`), regime definitions, frozen historical win rates/R-multiples, and visual K-line geometry. When an AI detects a returning market cycle, it retrieves the proven regime-matched baseline via `search_strategies_by_regime` and iterates directly on top of it—saving tokens, compute, and research time instead of reinventing from scratch.
+2. **Zero Cross-Session Amnesia (`AI_TRADER_MEMORY.md`)**: Every new AI chat or agent run inherits full strategy evolution, regime notes, and recurring mistake profiles in one local read.
+3. **Immutable Read-Only Broker Ground Truth**: MIT open-source bridges (`0 OrderSend`, `0 DLLs`, `0 passwords`) lock real fills and PnL read-only, preventing AI PnL hallucination and eliminating execution risk.
+4. **Plug-and-Play Local MCP Server (`mcp/tredfolio_mcp_server.py`)**: Zero-dependency MIT Python MCP server exposing `get_trader_memory`, `search_strategies_by_regime`, `list_pending_orders`, and human-in-the-loop `submit_review_draft_to_inbox`. See [`mcp/README.md`](mcp/README.md) and [tredfolio.com/agents.html](https://tredfolio.com/agents.html).
+
+---
+
 ## What Is Open-Source in This Repository?
 
 We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 - ✅ **`bridges/mt4/Tredfolio_OrderBridge.mq4`** *(MIT Licensed)* — Complete, auditable MQL4 source code for our read-only order & OHLC bar exporter. Inspect every line and compile it yourself in MetaEditor. See [`bridges/README.md`](bridges/README.md).
-- ✅ **`docs/AI_SYNC_PROTOCOL.md`** *(MIT Licensed)* — Full public specification of `TREDFOLIO_AI_SYNC_V2`, `AI_TRADER_MEMORY.md`, and the `ai_inbox/` local agent drop protocol so developers and AI power users can build custom scripts, MCP connectors, or agent workflows.
-- ✅ **`docs/MARKETS_AND_WORKFLOWS.md`** *(MIT Licensed)* — Market-by-market workflow reference for Forex, Gold (`XAUUSD`), Indices/Futures, Crypto (`BTC`/`ETH`/`SOL`), US Stocks, Prop Firms, and SMC/ICT/Price Action traders.
+- ✅ **`mcp/tredfolio_mcp_server.py`** *(MIT Licensed)* — Zero-dependency local Model Context Protocol (MCP) server exposing read-only `AI_TRADER_MEMORY.md`, regime-indexed strategy version lookup, pending orders, and safe `ai_inbox/` draft submission for AI agents. See [`mcp/README.md`](mcp/README.md).
+- ✅ **`docs/AI_SYNC_PROTOCOL.md`** *(MIT Licensed)* — Full public specification of `TREDFOLIO_AI_SYNC_V2`, `AI_TRADER_MEMORY.md`, Regime-Indexed Strategy Reuse, and the `ai_inbox/` local agent drop protocol.
+- ✅ **`docs/MARKETS_AND_WORKFLOWS.md`** *(MIT Licensed)* — Market-by-market workflow reference for Forex, Gold (`XAUUSD`), Indices/Futures, Crypto, US Equities, Funded Accounts, and Price Action / SMC / EA traders.
 - 🔒 **Tredfolio Desktop Application (`Tredfolio.exe`)** *(Proprietary Commercial Software)* — Distributed as an official Windows release binary via [tredfolio.com](https://tredfolio.com/download.html) and [GitHub Releases](../../releases) with published SHA-256 checksums.
 
 ---
@@ -129,6 +141,7 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 ## Resources & Support
 
 - 🌐 **Official Website**: [https://tredfolio.com](https://tredfolio.com)
+- 🤖 **For AI Agents & MCP**: [https://tredfolio.com/agents.html](https://tredfolio.com/agents.html)
 - 🌍 **Global Markets & Workflows**: [https://tredfolio.com/markets.html](https://tredfolio.com/markets.html)
 - ⚖ **Architecture Comparison & FAQ**: [https://tredfolio.com/compare.html](https://tredfolio.com/compare.html)
 - 🤖 **AI-Readable Docs**: [https://tredfolio.com/llms.txt](https://tredfolio.com/llms.txt)
