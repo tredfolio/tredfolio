@@ -4,7 +4,8 @@
 
 <p align="center">
   <a href="https://tredfolio.com"><img src="https://img.shields.io/badge/Official%20Website-tredfolio.com-D8B57C?style=for-the-badge" alt="Official Website" /></a>
-  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.5.7-1E40AF?style=for-the-badge" alt="Latest Release v1.5.7" /></a>
+  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.5.8-1E40AF?style=for-the-badge" alt="Latest Release v1.5.8" /></a>
+  <a href="https://tredfolio.com/manuals.html"><img src="https://img.shields.io/badge/User%20Guides-15%20Languages%20PDF-059669?style=for-the-badge" alt="15-Language User Guides" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0F172A?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Storage-100%25%20Local%20SQLite-10B981?style=for-the-badge" alt="100% Local SQLite" />
   <img src="https://img.shields.io/badge/Languages-15%20Global%20UI-6366F1?style=for-the-badge" alt="15 Languages" />
@@ -16,7 +17,8 @@
 
 <p align="center">
   <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
-  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.5.7)</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.5.8)</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/manuals.html"><strong>📖 User Guides (15 Languages PDF)</strong></a> &nbsp;·&nbsp;
   <a href="bridges/mt4/Tredfolio_OrderBridge.mq4"><strong>🔍 Audit Open-Source MT4 Bridge</strong></a> &nbsp;·&nbsp;
   <a href="docs/AI_SYNC_PROTOCOL.md"><strong>🤖 Cross-AI Sync Protocol (V2)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/enterprise.html"><strong>🏢 Enterprise Edition</strong></a>
@@ -39,13 +41,12 @@ Most trading journals fail traders for three reasons:
 
 | Capability | What It Does |
 | :--- | :--- |
-| **⚡ 18ms Offline Visual K-Line Matching** | Scans your live chart against your entire historical review vault in ~18 milliseconds — surfacing your own past losing traps and winning setups before you click Buy/Sell. |
+| **⚡ Visual Similarity % Radar (`v1.5.8`)** | Scans your live K-lines or manual screenshots against your entire historical review vault — displaying clear **Similarity %**, profit/loss badges, side-by-side chart comparison, and past review notes before you pull the trigger. |
 | **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Acts as a portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Kimi, Doubao, Cursor, and local AI agents**. Open any new AI window and inherit your full strategy evolution (`v1.0 → v1.1`), emotion patterns, and broker facts in 1 second. |
-| **🤖 Clean Dual-Card AI Workspace (`v1.5.7`)** | Cleanly separates **Build New Strategy** and **AI Trade Review (Write Journal Notes)**, with a tolerant multi-AI parser, preview-before-commit calibration guard, and broker read-only fact lock (AI can never falsify real fills or PnL). |
-| **📸 Zero-Screenshot Auto K-Line Charts (`v1.5.7`)** | With our open-source read-only MT4/MT5 bridge attached, Tredfolio automatically slices exact **pre-entry (Decision)** and **post-exit (Validation)** candlestick PNGs plus objective **Support & Resistance** zones — powering visual pattern matching with zero manual screenshots. |
-| **🌿 Strategy Version Tree (`v1.0 → v1.1 → v1.2`)** | Like Git for your trading rules: whenever you tweak filters or indicator parameters, Tredfolio auto-iterates the version while permanently freezing older version battle records so you can objectively compare win rate, profit factor, and R-multiples. |
+| **🌿 3-Layer Strategy Library + 🤖 AI Strategy Upgrade (`v1.5.8`)** | Clean left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with frozen per-version battle stats → double-click to open a standalone details editor featuring **1-click AI Strategy Upgrade** to refine rules with AI and auto-iterate. |
+| **📊 Spacious Analytics & Large-Font Inspector (`v1.5.8`)** | Equity curves, R-multiple & habit attribution rankings, plus a redesigned compact order list paired with enlarged K-line previews and a spacious readable review panel. |
 | **🔒 Open-Source Read-Only Broker Sync** | Supports MT4/MT5 live bridge, cTrader, TradingView, NinjaTrader, Tradovate, IBKR, Binance, OKX, Bybit, and A-share brokers. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
-| **🌍 15 Global Languages (Live Switching)** | English, Simplified/Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic (RTL), Italian, Turkish, Vietnamese, and Indonesian. |
+| **🌍 15 Global Languages + Official PDF Guides (`v1.5.8`)** | Full UI localization & official 12-page A4 PDF User Guides across English, Simplified/Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic (RTL), Italian, Turkish, Vietnamese, and Indonesian — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
 
 ---
 
@@ -82,13 +83,13 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 ## Quick Start (Windows 10 / 11)
 
-1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.5.7.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab).
+1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.5.8.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — includes the English User Guide PDF; all 15 language PDFs are available at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
 2. *(Optional Security Check)* Verify the file hash in PowerShell:
    ```powershell
-   Get-FileHash .\Tredfolio_Setup_Bundle_v1.5.7.zip -Algorithm SHA256
+   Get-FileHash .\Tredfolio_Setup_Bundle_v1.5.8.zip -Algorithm SHA256
    ```
-3. Extract the ZIP and double-click **`Install_Tredfolio.cmd`** (or run **`Tredfolio.exe`** directly).
-4. *(Optional MT4/MT5 Sync)* Inside Tredfolio, click **Sync Orders → Install Bridge** (or compile [`bridges/mt4/Tredfolio_OrderBridge.mq4`](bridges/mt4/Tredfolio_OrderBridge.mq4) yourself).
+3. Extract the ZIP and double-click **`Tredfolio.exe`** directly (or **`Install_Tredfolio.cmd`**).
+4. *(Optional MT4/MT5 Sync)* Inside Tredfolio, click **＋ New Note → Order Sync & Grouping → Install Bridge** (or compile [`bridges/mt4/Tredfolio_OrderBridge.mq4`](bridges/mt4/Tredfolio_OrderBridge.mq4) yourself).
 5. Open **🤖 AI Review** to build your first strategy or let your favorite AI classify & review your latest trades automatically.
 
 > **Note on Windows SmartScreen:** Tredfolio is built by an independent developer. If Windows SmartScreen displays a standard "Unknown Publisher" prompt on first launch, click **More info → Run anyway** after verifying the official SHA-256 hash.
