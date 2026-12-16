@@ -734,6 +734,13 @@ bool SyncOrdersToJson(const bool isManualTrigger)
    header += "  \"platform\": \"" + BRIDGE_PLATFORM + "\",\n";
    header += "  \"broker\": \"" + JsonEscape(broker) + "\",\n";
    header += "  \"account\": \"" + JsonEscape(account) + "\",\n";
+   header += "  \"accountInfo\": {\n";
+   header += "    \"isDemo\": " + (IsDemo() ? "true" : "false") + ",\n";
+   header += "    \"currency\": \"" + JsonEscape(AccountCurrency()) + "\",\n";
+   header += "    \"balance\": " + DoubleToString(AccountBalance(), 2) + ",\n";
+   header += "    \"equity\": " + DoubleToString(AccountEquity(), 2) + ",\n";
+   header += "    \"leverage\": " + IntegerToString(AccountLeverage()) + "\n";
+   header += "  },\n";
    header += "  \"exportedAt\": \"" + FormatDateTimeIso(nowLocal) + "\",\n";
    header += "  \"orders\": [\n";
 
