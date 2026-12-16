@@ -470,10 +470,25 @@ def tool_get_strategy_performance_breakdown(vault: Path, args: dict[str, Any]) -
             reg = x["market_regime"] or "(No Regime Tag)"
             reg_map[reg].append(x)
 
+        # Black-Box Overfit Auditor verdict (objective N<20 + OOS degradation check)
+        audit_flags: list[str] = []
+        if 0 < len(closed) < 20:
+            audit_flags.append(f"LOW_SAMPLE_WARNING: closed_trades={len(closed)} (< 20); avoid tuning parameters on noise.")
+        if isinstance(split_info.get("in_sample_70pct"), dict) and isinstance(split_info.get("out_of_sample_30pct"), dict):
+            is_exp = split_info["in_sample_70pct"].get("expectancy_r")
+            oos_exp = split_info["out_of_sample_30pct"].get("expectancy_r")
+            if is_exp is not None and oos_exp is not None and is_exp > 0 and oos_exp < 0:
+                audit_flags.append(f"OOS_DEGRADATION_WARNING: in_sample_expectancy={is_exp}R vs out_of_sample={oos_exp}R.")
+
         versions_out.append({
             "strategy_version": key,
             "overall": overall,
             "chronological_split": split_info,
+            "black_box_audit": {
+                "low_sample_warning_n20": 0 < len(closed) < 20,
+                "flags": audit_flags,
+                "verdict": "PASS" if not audit_flags else "CAUTION_OVERFIT_RISK",
+            },
             "by_market_regime": {rk: summarize_metrics(rv, sanitize_privacy=sanitize) for rk, rv in reg_map.items()},
         })
 
@@ -558,7 +573,64 @@ def tool_submit_review_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str:
             "file": str(out_path),
             "note": (
                 "Draft saved to local ai_inbox/ with concurrent agent-safe filename. "
-                "Open Tredfolio -> AI Review Workspace to preview & confirm; broker fills remain strictly read-only."
+                "Tredfolio Desktop will preview or auto-archive it without ever altering read-only broker prices/PnL."
+            ),
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+def tool_submit_pattern_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str:
+    """U-11 Bidirectional AI Pattern Loop: queue an AI-mined normalized curve (e.g. 64 points) into local ai_inbox/."""
+    name = str(args.get("name", "") or "").strip()
+    curve = args.get("curve")
+    if not name or not isinstance(curve, list) or len(curve) < 8:
+        return "Error: 'name' (non-empty string) and 'curve' (array of >= 8 finite numbers) are required."
+    clean_curve = [float(x) for x in curve if isinstance(x, (int, float))]
+    if len(clean_curve) < 8:
+        return "Error: 'curve' must contain at least 8 numeric points."
+
+    agent_id = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(args.get("source_agent", "agent") or "agent")).strip("_")[:24] or "agent"
+    inbox = vault / "ai_inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    out_path = inbox / f"mcp_pattern_{agent_id}_{ts}_{os.getpid()}.json"
+
+    pattern_entry: dict[str, Any] = {
+        "name": name,
+        "timeframe": str(args.get("timeframe", "M15") or "M15").strip(),
+        "curve": clean_curve,
+        "barCount": int(args.get("bar_count", 48) or 48),
+        "sourceAgent": agent_id,
+        "insightText": str(args.get("insight_text", "") or "").strip(),
+        "memo": str(args.get("memo", "") or "").strip(),
+    }
+    if args.get("sample_count") is not None:
+        pattern_entry["sampleCount"] = int(args["sample_count"])
+    if args.get("win_rate_pct") is not None:
+        pattern_entry["winRatePct"] = float(args["win_rate_pct"])
+    if args.get("avg_r") is not None:
+        pattern_entry["avgR"] = float(args["avg_r"])
+
+    envelope = {
+        "schemaVersion": "2.0",
+        "protocol": "TREDFOLIO_AI_SYNC_V2",
+        "source": "tredfolio-local-mcp",
+        "agentId": agent_id,
+        "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "customPatterns": [pattern_entry],
+    }
+    out_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2), encoding="utf-8")
+    return json.dumps(
+        {
+            "status": "pattern_queued_for_studio_synthesis",
+            "pattern_name": name,
+            "points": len(clean_curve),
+            "file": str(out_path),
+            "note": (
+                "AI-mined pattern saved to ai_inbox/. Tredfolio Desktop will synthesize OHLC candlesticks in 0ms "
+                "and add it to the local Custom Pattern Library for 50,000-bar scanning & human review."
             ),
         },
         ensure_ascii=False,
@@ -669,6 +741,30 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "submit_pattern_draft_to_inbox",
+        "description": (
+            "Submit an AI-mined high-win-rate normalized K-line curve (e.g. 64 points) into local ai_inbox/ so "
+            "Tredfolio Desktop synthesizes realistic OHLC candlesticks in 0ms and saves it to the Custom Pattern Library."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "description": "Pattern name (e.g. Gold Asian Sweep Reversal)."},
+                "timeframe": {"type": "string", "default": "M15"},
+                "curve": {"type": "array", "items": {"type": "number"}, "description": "Normalized curve array (>= 8 points, typically 64)."},
+                "bar_count": {"type": "integer", "default": 48},
+                "source_agent": {"type": "string", "default": "agent"},
+                "sample_count": {"type": "integer"},
+                "win_rate_pct": {"type": "number"},
+                "avg_r": {"type": "number"},
+                "insight_text": {"type": "string"},
+                "memo": {"type": "string"},
+            },
+            "required": ["name", "curve"],
+            "additionalProperties": False,
+        },
+    },
 ]
 
 TOOL_HANDLERS = {
@@ -679,6 +775,7 @@ TOOL_HANDLERS = {
     "get_strategy_performance_breakdown": tool_get_strategy_performance_breakdown,
     "get_habit_and_loss_audit": tool_get_habit_and_loss_audit,
     "submit_review_draft_to_inbox": tool_submit_review_draft_to_inbox,
+    "submit_pattern_draft_to_inbox": tool_submit_pattern_draft_to_inbox,
 }
 
 
