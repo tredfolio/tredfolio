@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://tredfolio.com"><img src="https://img.shields.io/badge/Official%20Website-tredfolio.com-D8B57C?style=for-the-badge" alt="Official Website" /></a>
-  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.5.8-1E40AF?style=for-the-badge" alt="Latest Release v1.5.8" /></a>
+  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.5.9-1E40AF?style=for-the-badge" alt="Latest Release v1.5.9" /></a>
   <a href="https://tredfolio.com/manuals.html"><img src="https://img.shields.io/badge/User%20Guides-15%20Languages%20PDF-059669?style=for-the-badge" alt="15-Language User Guides" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0F172A?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Storage-100%25%20Local%20SQLite-10B981?style=for-the-badge" alt="100% Local SQLite" />
@@ -18,7 +18,7 @@
 
 <p align="center">
   <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
-  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.5.8)</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.5.9)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
@@ -59,12 +59,12 @@ Tredfolio is market-agnostic and built for global discretionary, prop-firm, and 
 
 | Capability | What It Does |
 | :--- | :--- |
-| **⚡ 18ms Visual Similarity % Radar (`v1.5.8`)** | Scans live MT4/MT5 K-lines or manual `Ctrl+Shift+S` chart screenshots (TradingView, Crypto, Futures, Stocks) against your entire local vault — surfacing **Similarity %**, past profit/loss badges, side-by-side multi-TF charts, and past review notes before entry. |
+| **⚡ 18ms Visual Similarity % Radar (`v1.5.9`)** | Scans live MT4/MT5 K-lines or manual `Ctrl+Shift+S` chart screenshots (TradingView, Crypto, Futures, Stocks) against your entire local vault — surfacing **Similarity %**, past profit/loss badges, side-by-side multi-TF charts, and past review notes before entry. |
 | **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Gemini, Kimi, Cursor, and local AI agents**. Open any new AI chat window and inherit your full strategy evolution (`v1.0 → v1.1`), recurring mistake profile, and broker facts in 1 second. |
-| **🌿 3-Layer Strategy Library + 🤖 AI Strategy Upgrade (`v1.5.8`)** | Left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with permanently frozen per-version battle stats → double-click to edit rules or launch **1-click AI Strategy Upgrade** to refine rules with AI and auto-iterate on save. |
-| **📊 Spacious Analytics & Large-Font Inspector (`v1.5.8`)** | Equity curves, R-multiple & habit attribution rankings, virtual trade drills, plus a compact order list paired with enlarged K-line previews and a spacious readable review panel. |
+| **🌿 3-Layer Strategy Library + 🤖 AI Strategy Upgrade (`v1.5.9`)** | Left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with permanently frozen per-version battle stats → double-click to edit rules or launch **1-click AI Strategy Upgrade** to refine rules with AI and auto-iterate on save. |
+| **📊 Spacious Analytics & Large-Font Inspector (`v1.5.9`)** | Equity curves, R-multiple & habit attribution rankings, virtual trade drills, plus a compact order list paired with enlarged K-line previews and a spacious readable review panel. |
 | **🔒 Open-Source Read-Only Broker Sync** | Supports **MT4/MT5** live read-only bridge, **cTrader, NinjaTrader, TradingView**, and CSV imports. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
-| **🌍 15 Global Languages + Official PDF Guides (`v1.5.8`)** | Full native desktop UI & 12-page A4 PDF User Guides across English, Simplified/Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic (RTL), Italian, Turkish, Vietnamese, and Indonesian — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
+| **🌍 15 Global Languages + Official PDF Guides (`v1.5.9`)** | Full native desktop UI & 12-page A4 PDF User Guides across English, Simplified/Traditional Chinese, Japanese, Korean, German, French, Spanish, Portuguese, Russian, Arabic (RTL), Italian, Turkish, Vietnamese, and Indonesian — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
 
 ---
 
@@ -75,7 +75,7 @@ When an AI assistant or autonomous research agent (ChatGPT, Claude, DeepSeek, Ge
 1. **Market Regime Rotation & Zero-Rework Strategy Reuse**: A strategy that stops working when volatility shifts is rarely obsolete—the **market regime** rotated. Tredfolio archives every strategy version (`v1.0 → v1.1 → v1.2`) alongside **Market Regime Tags** (`marketRegime`), regime definitions, frozen historical win rates/R-multiples, and visual K-line geometry. When an AI detects a returning market cycle, it retrieves the proven regime-matched baseline via `search_strategies_by_regime` and iterates directly on top of it—saving tokens, compute, and research time instead of reinventing from scratch.
 2. **Zero Cross-Session Amnesia (`AI_TRADER_MEMORY.md`)**: Every new AI chat or agent run inherits full strategy evolution, regime notes, and recurring mistake profiles in one local read.
 3. **Immutable Read-Only Broker Ground Truth**: MIT open-source bridges (`0 OrderSend`, `0 DLLs`, `0 passwords`) lock real fills and PnL read-only, preventing AI PnL hallucination and eliminating execution risk.
-4. **Plug-and-Play Local MCP Server (`mcp/tredfolio_mcp_server.py`)**: Zero-dependency MIT Python MCP server exposing `get_trader_memory`, `search_strategies_by_regime`, `list_pending_orders`, and human-in-the-loop `submit_review_draft_to_inbox`. See [`mcp/README.md`](mcp/README.md) and [tredfolio.com/agents.html](https://tredfolio.com/agents.html).
+4. **Plug-and-Play Local MCP Server v2.0.0 & CLI (`mcp/tredfolio_mcp_server.py`)**: Zero-dependency MIT Python MCP server reading local `notes.db?mode=ro` strictly read-only, exposing **7 tools** (`get_trader_memory`, `search_strategies_by_regime`, `list_pending_orders`, `query_trades` with `sanitize_privacy=true` & `scope=live|demo|all`, `get_strategy_performance_breakdown` with chronological 70/30 In-Sample vs Out-of-Sample split, `get_habit_and_loss_audit`, and concurrent-safe `submit_review_draft_to_inbox`) plus standalone `--cli` JSON mode. See [`mcp/README.md`](mcp/README.md) and [tredfolio.com/agents.html](https://tredfolio.com/agents.html).
 
 ---
 
@@ -84,7 +84,7 @@ When an AI assistant or autonomous research agent (ChatGPT, Claude, DeepSeek, Ge
 We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 - ✅ **`bridges/mt4/Tredfolio_OrderBridge.mq4`** *(MIT Licensed)* — Complete, auditable MQL4 source code for our read-only order & OHLC bar exporter. Inspect every line and compile it yourself in MetaEditor. See [`bridges/README.md`](bridges/README.md).
-- ✅ **`mcp/tredfolio_mcp_server.py`** *(MIT Licensed)* — Zero-dependency local Model Context Protocol (MCP) server exposing read-only `AI_TRADER_MEMORY.md`, regime-indexed strategy version lookup, pending orders, and safe `ai_inbox/` draft submission for AI agents. See [`mcp/README.md`](mcp/README.md).
+- ✅ **`mcp/tredfolio_mcp_server.py` (v2.0.0)** *(MIT Licensed)* — Zero-dependency local Model Context Protocol (MCP) server & CLI reading local `notes.db?mode=ro` strictly read-only: 7 tools covering `AI_TRADER_MEMORY.md`, 8-dim regime strategy lookup, privacy-sanitized trade queries, 70/30 In-Sample vs Out-of-Sample breakdown, habit/loss audit, and concurrent-safe `ai_inbox/` drafts. See [`mcp/README.md`](mcp/README.md).
 - ✅ **`docs/AI_SYNC_PROTOCOL.md`** *(MIT Licensed)* — Full public specification of `TREDFOLIO_AI_SYNC_V2`, `AI_TRADER_MEMORY.md`, Regime-Indexed Strategy Reuse, and the `ai_inbox/` local agent drop protocol.
 - ✅ **`docs/MARKETS_AND_WORKFLOWS.md`** *(MIT Licensed)* — Market-by-market workflow reference for Forex, Gold (`XAUUSD`), Indices/Futures, Crypto, US Equities, Funded Accounts, and Price Action / SMC / EA traders.
 - 🔒 **Tredfolio Desktop Application (`Tredfolio.exe`)** *(Proprietary Commercial Software)* — Distributed as an official Windows release binary via [tredfolio.com](https://tredfolio.com/download.html) and [GitHub Releases](../../releases) with published SHA-256 checksums.
@@ -125,10 +125,10 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 ## Quick Start (Windows 10 / 11)
 
-1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.5.8.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — includes the English User Guide PDF; all 15 language PDFs are available at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
+1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.5.9.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — includes the English User Guide PDF; all 15 language PDFs are available at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
 2. *(Optional Security Check)* Verify the file hash in PowerShell:
    ```powershell
-   Get-FileHash .\Tredfolio_Setup_Bundle_v1.5.8.zip -Algorithm SHA256
+   Get-FileHash .\Tredfolio_Setup_Bundle_v1.5.9.zip -Algorithm SHA256
    ```
 3. Extract the ZIP and double-click **`Tredfolio.exe`** directly (or **`Install_Tredfolio.cmd`**).
 4. *(Optional MT4/MT5 Sync)* Inside Tredfolio, click **＋ New Note → Order Sync & Grouping → Install Bridge** (or compile [`bridges/mt4/Tredfolio_OrderBridge.mq4`](bridges/mt4/Tredfolio_OrderBridge.mq4) yourself).
