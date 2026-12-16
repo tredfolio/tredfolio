@@ -1,38 +1,22 @@
-# Tredfolio Local MCP Server (MIT Open-Source · Read-Only + Safe Inbox)
+# Tredfolio Local MCP Server & Read-Only Research CLI (`v2.0.0` · MIT Open-Source)
 
-> Zero-dependency Python 3.10+ Model Context Protocol (MCP) server connecting **Claude Desktop, Cursor, Windsurf, ChatGPT Agents, and autonomous trading research agents** directly to your local **Tredfolio** vault (`AI_TRADER_MEMORY.md`, `strategies_snapshot.json`, `pending_orders_snapshot.json`, and `ai_inbox/`).
+> Zero-dependency Python 3.10+ **Model Context Protocol (MCP) Server + JSON CLI** giving **Claude Desktop, Cursor, Windsurf, ChatGPT Agents, Grok scripts, and autonomous trading research pipelines** direct, strictly read-only programmatic access to a trader's local **Tredfolio** SQLite vault (`notes.db?mode=ro`), `AI_TRADER_MEMORY.md`, `strategies_snapshot.json`, and `ai_inbox/`.
 
-## Why AI Trading Agents Pair With Tredfolio
-
-When an AI assistant or autonomous research agent helps analyze markets, design strategies, or audit trades, four engineering bottlenecks degrade workflow efficiency and decision reliability:
-
-1. **Market Regime Rotation & Zero-Rework Strategy Reuse**  
-   A strategy that pauses working when volatility shifts is rarely "bad"—the **market regime** changed. Tredfolio archives every strategy version (`v1.0 → v1.1 → v1.2`) with **Market Regime Tags**, regime definitions, and permanently frozen historical win rates / R-multiples. When an AI detects a returning market cycle, it calls `search_strategies_by_regime` to retrieve the proven baseline immediately and iterate on top of it—saving tokens, compute, and research time instead of reinventing from scratch.
-2. **Zero Cross-Session Amnesia (`AI_TRADER_MEMORY.md`)**  
-   Every new AI session inherits the trader's full strategy lineage, regime notes, and recurring mistake profile in one call (`get_trader_memory`).
-3. **Immutable Read-Only Broker Ground Truth (Anti-Hallucination)**  
-   MT4/MT5/cTrader/NinjaTrader fills sync via Tredfolio's MIT open-source read-only bridges (`0 OrderSend`, `0 DLLs`, `0 passwords`) and stay permanently read-only locked—eliminating PnL hallucination and accidental order execution risk.
-4. **Human-in-the-Loop Safe Inbox (`ai_inbox/`)**  
-   Draft reviews and strategy upgrade proposals are dropped into `ai_inbox/` via `submit_review_draft_to_inbox` and always previewed by the human trader inside Tredfolio before saving.
-
----
-
-## Exposed MCP Tools
+## Exposed MCP Tools (`7` Tools — Read-Only SQLite + Safe Inbox)
 
 | Tool | Access Mode | Purpose |
 | :--- | :--- | :--- |
 | `get_trader_memory` | Read-Only | Reads local `AI_TRADER_MEMORY.md` permanent memory |
-| `search_strategies_by_regime` | Read-Only | Queries `strategies_snapshot.json` by market regime tag, cycle, symbol, or indicator |
-| `list_pending_orders` | Read-Only | Reads broker-synced orders waiting for review from `pending_orders_snapshot.json` |
-| `submit_review_draft_to_inbox` | Safe Draft | Drops a `TREDFOLIO_AI_SYNC_V2` JSON draft into local `ai_inbox/` for human confirmation |
+| `search_strategies_by_regime` | Read-Only | Queries archived strategy versions (`v1.0 → v1.2`) by market regime, volatility, symbol, or indicator |
+| `list_pending_orders` | Read-Only | Reads broker-synced orders waiting for structured review |
+| `query_trades` | **Read-Only SQLite** | Filters `notes.db` (`mode=ro`) by symbol, date, strategy/version, regime/tag, agent ID, live/demo scope, or outcome — with `sanitize_privacy=true` to strip real dollar amounts, lots, broker, and tickets |
+| `get_strategy_performance_breakdown` | **Read-Only SQLite** | Computes win rate, profit factor, expectancy R, max drawdown R, per-regime stats, and chronological **70% In-Sample vs 30% Out-of-Sample** split |
+| `get_habit_and_loss_audit` | **Read-Only SQLite** | Ranks most costly recurring habit/emotion tags and strongest edge pockets across symbols, timeframes, and multi-agent demo accounts |
+| `submit_review_draft_to_inbox` | Safe Draft | Drops concurrent-safe `TREDFOLIO_AI_SYNC_V2` JSON draft into `ai_inbox/` for human preview inside Tredfolio |
 
 ---
 
-## Quick Setup (Zero `pip install` Required)
-
-Requires only **Python 3.10+** and **Tredfolio Desktop (v1.5.8+)** on Windows.
-
-Add this entry to your MCP client config (e.g., Claude Desktop `claude_desktop_config.json`, Cursor `.cursor/mcp.json`, or your agent framework):
+## 1. MCP Client Setup (Zero `pip install` Required)
 
 ```json
 {
@@ -48,11 +32,23 @@ Add this entry to your MCP client config (e.g., Claude Desktop `claude_desktop_c
 }
 ```
 
-*(Leave `TREDFOLIO_DATA_DIR` empty to auto-detect `%LOCALAPPDATA%\TradingNotes`, or point it to a specific vault folder.)*
+## 2. Direct JSON CLI Mode (For Python Bots, EA Test Loops & Non-MCP Agents)
+
+```bash
+# Query XAUUSD trades with privacy sanitization (hides dollar amounts & broker, keeps R-multiples & reasoning)
+python mcp/tredfolio_mcp_server.py --cli query-trades --symbol XAUUSD --sanitize
+
+# Evaluate strategy v1.0 vs v1.1 with chronological 70/30 In-Sample vs Out-of-Sample stability split
+python mcp/tredfolio_mcp_server.py --cli strategy-breakdown --strategy "Gold S/R Breakout" --scope live
+
+# Audit recurring habit leaks & multi-agent demo sandbox runs
+python mcp/tredfolio_mcp_server.py --cli habit-audit --scope all
+```
 
 ---
 
-## Security & Compliance Guarantees
-- **0 outbound network calls** — pure local stdio JSON-RPC 2.0.
-- **0 broker passwords / 0 order execution** — strictly a local historical memory, regime-indexed strategy catalog, and review-audit layer.
-- Tredfolio is strictly personal desktop trading review and workflow software; it does not provide financial advice, trade signals, or profit guarantees.
+## Hard Security & Compliance Guarantees
+- **Strict SQLite `mode=ro` URI**: Impossible for any AI agent to corrupt or overwrite `notes.db`.
+- **0 outbound network calls · 0 broker passwords · 0 order-execution functions**.
+- **Privacy Sanitizer**: Optional `sanitize_privacy=true` / `--sanitize` hides dollar PnL, lot sizes, broker names, and ticket IDs before sending data to external cloud LLMs.
+- Strictly a personal local historical research and audit layer — never financial advice, never trade signals.
