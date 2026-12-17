@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Tredfolio"
 #property link      "https://tredfolio.com"
-#property version   "1.32"
+#property version   "1.33"
 #property strict
 #property description "Tredfolio 官方只读订单、实时报价与标准 K 线桥接插件 (MT4 版)"
 #property description "安全承诺：绝对只读、零 DLL、零 WebRequest、零下单函数。"
@@ -32,7 +32,7 @@ input ENUM_BASE_CORNER InpPanelCorner           = CORNER_LEFT_LOWER;  // 图表�
 #define BRIDGE_BARS_DIR     "TradingNotes\\bars"
 #define BRIDGE_CACHE_DIR    "TradingNotes\\cache"
 #define MAX_QUOTE_SYMBOLS   40
-#define MAX_BAR_SYMBOLS     12
+#define MAX_BAR_SYMBOLS     16
 #define TPL_CHART_REL_PATH  "\\Files\\TradingNotes\\chart_template"
 #define TPL_LOCAL_FILE_PATH "TradingNotes\\chart_template.tpl"
 #define TPL_COMMON_PATH     "TradingNotes\\chart_template.tpl"
@@ -99,7 +99,7 @@ int OnInit()
    g_pendingSync   = false;
 
    EventSetTimer(g_syncIntervalSec);
-   Print("Tredfolio 只读桥接插件 (MT4 v1.32) 已启动。账户: ", AccountNumber(),
+   Print("Tredfolio 只读桥接插件 (MT4 v1.33) 已启动。账户: ", AccountNumber(),
          " | 同步窗口: 最近 ", g_historyDays, " 天 | 自动检测: 每 ", g_syncIntervalSec, " 秒",
          " | 实时报价: ", InpExportQuotes ? "开启" : "关闭",
          " | K线深度: ", InpBarsCount, " 根 (每 ", GetBarsExportIntervalSec(), " 秒刷新)");
@@ -685,6 +685,7 @@ string BuildOrderJsonItem(const long ticket,
    json += "      \"ticketId\": \"" + IntegerToString(ticket) + "\",\n";
    json += "      \"symbol\": \"" + JsonEscape(sym) + "\",\n";
    json += "      \"broker\": \"" + JsonEscape(broker) + "\",\n";
+   json += "      \"account\": \"" + IntegerToString(AccountNumber()) + "\",\n";
    json += "      \"platform\": \"" + BRIDGE_PLATFORM + "\",\n";
    json += "      \"status\": \"" + statusStr + "\",\n";
    json += "      \"direction\": \"" + direction + "\",\n";
@@ -915,7 +916,22 @@ void CollectQuoteSymbols(string &symbols[], const int maxCount)
       AddQuoteSymbolIfUnique(symbols, OrderSymbol(), maxCount);
    }
 
-   // 3. MarketWatch 市场报价列表中的活跃品种 (最多补齐至 40 个)
+   // 2.5 最近 7 天有历史平仓单的品种优先保障（防止挂在欧美图表时黄金/其他实盘品种被 MarketWatch 挤出 K 线池）
+   datetime recentCutoff = TimeCurrent() - (datetime)(7 * 86400);
+   int histTotal = OrdersHistoryTotal();
+   for(int i = histTotal - 1; i >= 0 && ArraySize(symbols) < maxCount; i--)
+   {
+      if(!OrderSelect(i, SELECT_BY_POS, MODE_HISTORY))
+         continue;
+      int type = OrderType();
+      if(type != OP_BUY && type != OP_SELL)
+         continue;
+      if(OrderCloseTime() < recentCutoff)
+         continue;
+      AddQuoteSymbolIfUnique(symbols, OrderSymbol(), maxCount);
+   }
+
+   // 3. MarketWatch 市场报价列表中的活跃品种 (最多补齐至 maxCount 个)
    int mwTotal = SymbolsTotal(true);
    for(int i = 0; i < mwTotal && ArraySize(symbols) < maxCount; i++)
    {
