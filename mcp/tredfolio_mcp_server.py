@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tredfolio Local MCP Server & Read-Only Research CLI (v2.0.0)
+Tredfolio Local MCP Server & Read-Only Research CLI (v2.2.0)
 License: MIT
 Repository: https://github.com/tredfolio/tredfolio
 Website: https://tredfolio.com/agents.html
@@ -45,7 +45,7 @@ from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "tredfolio-local-mcp"
-SERVER_VERSION = "2.0.0"
+SERVER_VERSION = "2.2.0"
 
 NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
 
@@ -109,9 +109,10 @@ def parse_num(raw: Any) -> float | None:
 
 def compute_realized_r(row: dict[str, Any]) -> float | None:
     entry = parse_num(row.get("entry"))
-    sl = parse_num(row.get("stop_loss"))
+    init_sl = parse_num(row.get("initial_stop_loss"))
+    cur_sl = parse_num(row.get("stop_loss"))
     ex = parse_num(row.get("exit_price"))
-    if entry is None or sl is None or ex is None:
+    if entry is None or ex is None:
         return None
     direction = str(row.get("direction") or "").strip().lower()
     is_long: bool | None = None
@@ -119,15 +120,17 @@ def compute_realized_r(row: dict[str, Any]) -> float | None:
         is_long = True
     elif any(k in direction for k in ("sell", "short", "做空", "空")):
         is_long = False
-    elif entry != sl:
-        is_long = entry > sl
-    if is_long is None:
-        return None
-    risk = (entry - sl) if is_long else (sl - entry)
-    if risk <= 0:
-        return None
-    val = ((ex - entry) / risk) if is_long else ((entry - ex) / risk)
-    return round(val, 2) if math.isfinite(val) else None
+    for sl_cand in (init_sl, cur_sl):
+        if sl_cand is None or sl_cand <= 0:
+            continue
+        dir_long = is_long if is_long is not None else (entry > sl_cand if entry != sl_cand else None)
+        if dir_long is None:
+            continue
+        risk = (entry - sl_cand) if dir_long else (sl_cand - entry)
+        if risk > 1e-9:
+            val = ((ex - entry) / risk) if dir_long else ((entry - ex) / risk)
+            return round(val, 2) if math.isfinite(val) else None
+    return None
 
 
 def classify_outcome(row: dict[str, Any], realized_r: float | None) -> str:
@@ -197,6 +200,11 @@ def fetch_local_notes(vault: Path, include_purchased: bool = False) -> list[dict
             r["agent_id"] = str(r.get("agent_id", "") or "") if "agent_id" in cols else ""
             r["market_regime"] = str(r.get("market_regime", "") or "") if "market_regime" in cols else ""
             r["classic_patterns"] = str(r.get("classic_patterns", "") or "") if "classic_patterns" in cols else ""
+            r["in_trade_mfe_r"] = parse_num(r.get("in_trade_mfe_r")) if "in_trade_mfe_r" in cols else None
+            r["in_trade_mae_r"] = parse_num(r.get("in_trade_mae_r")) if "in_trade_mae_r" in cols else None
+            r["post_exit_mfe_r"] = parse_num(r.get("post_exit_mfe_r")) if "post_exit_mfe_r" in cols else None
+            r["initial_stop_loss"] = str(r.get("initial_stop_loss", "") or "") if "initial_stop_loss" in cols else ""
+            r["broker_account_id"] = str(r.get("broker_account_id", "") or "") if "broker_account_id" in cols else ""
         return rows
     finally:
         conn.close()
@@ -226,9 +234,16 @@ def summarize_metrics(rows: list[dict[str, Any]], sanitize_privacy: bool = False
     gross_loss_r = abs(sum(x for x in r_vals if x < 0))
     pf_r = round(gross_win_r / gross_loss_r, 2) if gross_loss_r > 0 else (round(gross_win_r, 2) if gross_win_r > 0 else None)
 
+    mfe_vals = [r["in_trade_mfe_r"] for r in closed if r.get("in_trade_mfe_r") is not None]
+    mae_vals = [r["in_trade_mae_r"] for r in closed if r.get("in_trade_mae_r") is not None]
+    post_mfe_vals = [r["post_exit_mfe_r"] for r in closed if r.get("post_exit_mfe_r") is not None]
+
+    r_coverage_pct = round(len(r_vals) * 100.0 / len(closed), 1) if closed else None
     out: dict[str, Any] = {
         "total_notes": len(rows),
         "closed_sample_count": len(closed),
+        "r_sample_count": len(r_vals),
+        "r_coverage_pct": r_coverage_pct,
         "wins": len(wins),
         "losses": len(losses),
         "win_rate_pct": round(len(wins) * 100.0 / len(closed), 1) if closed else None,
@@ -238,8 +253,17 @@ def summarize_metrics(rows: list[dict[str, Any]], sanitize_privacy: bool = False
         "net_r": round(sum(r_vals), 2) if r_vals else None,
         "profit_factor_r": pf_r,
         "max_drawdown_r": round(max_dd_r, 2) if r_vals else None,
+        "avg_in_trade_mfe_r": round(sum(mfe_vals) / len(mfe_vals), 2) if mfe_vals else None,
+        "avg_in_trade_mae_r": round(sum(mae_vals) / len(mae_vals), 2) if mae_vals else None,
+        "avg_post_exit_mfe_r": round(sum(post_mfe_vals) / len(post_mfe_vals), 2) if post_mfe_vals else None,
         "small_sample_warning": len(closed) < 10,
+        "low_sample_size_n30": 0 < len(closed) < 30,
     }
+    if r_coverage_pct is not None and r_coverage_pct < 80.0:
+        out["r_coverage_warning"] = (
+            f"Only {len(r_vals)}/{len(closed)} ({r_coverage_pct}%) closed trades have valid initial StopLoss for R calculation; "
+            "avg_r / profit_factor_r may be skewed by legacy breakeven orders missing initial_stop_loss."
+        )
     if not sanitize_privacy:
         pnls = [parse_num(r.get("realized_pnl")) for r in closed]
         pnls = [p for p in pnls if p is not None]
@@ -388,6 +412,9 @@ def tool_query_trades(vault: Path, args: dict[str, Any]) -> str:
             "status": r.get("status", ""),
             "outcome": r["outcome_bucket"],
             "realized_r": r["realized_r"],
+            "in_trade_mfe_r": r["in_trade_mfe_r"],
+            "in_trade_mae_r": r["in_trade_mae_r"],
+            "post_exit_mfe_r": r["post_exit_mfe_r"],
             "pnl_points": r.get("pnl_points", ""),
             "spread_points": r.get("spread_points", ""),
             "strategy": f"{r.get('strategy_name', '')} {r.get('strategy_version', '')}".strip(),
@@ -404,11 +431,13 @@ def tool_query_trades(vault: Path, args: dict[str, Any]) -> str:
         if not sanitize:
             item.update({
                 "broker": r.get("broker", ""),
+                "broker_account_id": r["broker_account_id"],
                 "broker_ticket_id": r.get("broker_ticket_id", ""),
                 "position_size": r.get("position_size", ""),
                 "entry": r.get("entry", ""),
                 "exit_price": r.get("exit_price", ""),
                 "stop_loss": r.get("stop_loss", ""),
+                "initial_stop_loss": r["initial_stop_loss"],
                 "take_profit": r.get("take_profit", ""),
                 "realized_pnl": r.get("realized_pnl", ""),
             })
@@ -470,10 +499,12 @@ def tool_get_strategy_performance_breakdown(vault: Path, args: dict[str, Any]) -
             reg = x["market_regime"] or "(No Regime Tag)"
             reg_map[reg].append(x)
 
-        # Black-Box Overfit Auditor verdict (objective N<20 + OOS degradation check)
+        # Black-Box Overfit Auditor verdict (objective N<20 / N<30 + OOS degradation check)
         audit_flags: list[str] = []
         if 0 < len(closed) < 20:
             audit_flags.append(f"LOW_SAMPLE_WARNING: closed_trades={len(closed)} (< 20); avoid tuning parameters on noise.")
+        elif 20 <= len(closed) < 30:
+            audit_flags.append(f"LOW_SAMPLE_SIZE: closed_trades={len(closed)} (< 30); treat parameter changes with caution.")
         if isinstance(split_info.get("in_sample_70pct"), dict) and isinstance(split_info.get("out_of_sample_30pct"), dict):
             is_exp = split_info["in_sample_70pct"].get("expectancy_r")
             oos_exp = split_info["out_of_sample_30pct"].get("expectancy_r")
@@ -486,6 +517,7 @@ def tool_get_strategy_performance_breakdown(vault: Path, args: dict[str, Any]) -
             "chronological_split": split_info,
             "black_box_audit": {
                 "low_sample_warning_n20": 0 < len(closed) < 20,
+                "low_sample_size_n30": 0 < len(closed) < 30,
                 "flags": audit_flags,
                 "verdict": "PASS" if not audit_flags else "CAUTION_OVERFIT_RISK",
             },
