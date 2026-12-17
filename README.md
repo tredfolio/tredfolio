@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://tredfolio.com"><img src="https://img.shields.io/badge/Official%20Website-tredfolio.com-D8B57C?style=for-the-badge" alt="Official Website" /></a>
-  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.6.0-1E40AF?style=for-the-badge" alt="Latest Release v1.6.0" /></a>
+  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.6.1-1E40AF?style=for-the-badge" alt="Latest Release v1.6.1" /></a>
   <a href="https://tredfolio.com/manuals.html"><img src="https://img.shields.io/badge/User%20Guides-15%20Languages%20PDF-059669?style=for-the-badge" alt="15-Language User Guides" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0F172A?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Storage-100%25%20Local%20SQLite-10B981?style=for-the-badge" alt="100% Local SQLite" />
@@ -18,7 +18,7 @@
 
 <p align="center">
   <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
-  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.0)</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.1)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
