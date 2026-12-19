@@ -809,6 +809,12 @@ def tool_list_hypothesis_clusters(vault: Path, args: dict[str, Any]) -> str:
                 "live_oos_win_count": r.get("live_oos_win_count", 0),
                 "demo_oos_sample_count": r.get("demo_oos_sample_count", 0),
                 "demo_oos_win_count": r.get("demo_oos_win_count", 0),
+                "passive_oos_sample_count": r.get("passive_oos_sample_count", 0),
+                "passive_oos_win_count": r.get("passive_oos_win_count", 0),
+                "active_oos_sample_count": r.get("active_oos_sample_count", 0),
+                "active_oos_win_count": r.get("active_oos_win_count", 0),
+                "weak_match_watch_count": r.get("weak_match_watch_count", 0),
+                "avg_oos_match_score_pct": r.get("avg_oos_match_score_pct", 0.0),
                 "total_sample_count": r.get("total_sample_count", 0),
                 "win_count": r.get("win_count", 0),
                 "loss_count": r.get("loss_count", 0),
@@ -880,12 +886,33 @@ def tool_submit_hypothesis_draft_to_inbox(vault: Path, args: dict[str, Any]) -> 
     views = args.get("views") if isinstance(args.get("views"), list) else []
     base_ids = [int(x) for x in (args.get("baseline_order_ids") or []) if isinstance(x, (int, float)) and int(x) > 0]
     oos_ids = [int(x) for x in (args.get("oos_order_ids") or []) if isinstance(x, (int, float)) and int(x) > 0]
+    raw_matches = args.get("oos_matches") if isinstance(args.get("oos_matches"), list) else []
+    oos_matches = []
+    for m in raw_matches:
+        if not isinstance(m, dict):
+            continue
+        oid = m.get("orderId", m.get("order_id", m.get("id", 0)))
+        try:
+            oid_i = int(oid)
+        except Exception:
+            continue
+        if oid_i <= 0:
+            continue
+        sc = m.get("matchScore", m.get("match_score", m.get("similarity", 85.0)))
+        try:
+            sc_f = float(sc)
+        except Exception:
+            sc_f = 85.0
+        if 0.0 < sc_f <= 1.0:
+            sc_f *= 100.0
+        mode_s = str(m.get("mode", m.get("execution_mode", "passive")) or "passive").strip().lower()
+        oos_matches.append({"orderId": oid_i, "matchScore": round(max(0.0, min(100.0, sc_f)), 1), "mode": "active" if mode_s == "active" else "passive"})
     source_model = str(args.get("source_model_name", "") or "").strip()
     self_audit_confirmed = bool(args.get("self_audit_confirmed", False))
     self_audit_notes = str(args.get("self_audit_notes", "") or "").strip()
 
-    # Pre-Commit Self-Audit for brand-new Prism hypotheses (updating existing cluster with oos_ids skips this!)
-    is_new_submission = len(base_ids) > 0 and len(oos_ids) == 0
+    # Pre-Commit Self-Audit for brand-new Prism hypotheses (updating existing cluster with oos_ids/oos_matches skips this!)
+    is_new_submission = len(base_ids) > 0 and len(oos_ids) == 0 and len(oos_matches) == 0
     if is_new_submission:
         h_missing: list[str] = []
         h_questions: list[str] = []
@@ -930,6 +957,7 @@ def tool_submit_hypothesis_draft_to_inbox(vault: Path, args: dict[str, Any]) -> 
         "views": views,
         "baselineOrderIds": base_ids,
         "oosOrderIds": oos_ids,
+        "oosMatches": oos_matches,
     }
     if args.get("verify_threshold") is not None:
         hyp_entry["verifyThreshold"] = int(args["verify_threshold"])
@@ -1224,6 +1252,19 @@ TOOLS = [
                 },
                 "baseline_order_ids": {"type": "array", "items": {"type": "integer"}, "description": "Local SQLite note IDs or brokerTicketIds supporting the initial hypothesis (minimum 12 for brand-new clusters)."},
                 "oos_order_ids": {"type": "array", "items": {"type": "integer"}, "description": "Post-anchor blind OOS note IDs or brokerTicketIds matched after hypothesis birth (additive only)."},
+                "oos_matches": {
+                    "type": "array",
+                    "description": "Preferred scored blind OOS matches with >=80% objective fidelity gate (60-79% filtered as weak-watch only; <60% ignored) and passive vs active execution attribution.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "orderId": {"type": "integer", "description": "Post-anchor SQLite noteId or brokerTicketId."},
+                            "matchScore": {"type": "number", "minimum": 0, "maximum": 100, "description": "Objective match fidelity 0-100 (>=80 counts as official OOS; 60-79 weak-watch only; <60 ignored)."},
+                            "mode": {"type": "string", "enum": ["passive", "active"], "default": "passive", "description": "'passive' (hit naturally under prior strategy) or 'active' (intentionally executed via linked strategy / pre-registration)."},
+                        },
+                        "required": ["orderId", "matchScore"],
+                    },
+                },
                 "source_model_name": {"type": "string", "description": "Discovering AI model name (e.g. 'DeepSeek-R1', 'Claude-Sonnet', 'Doubao') stamped permanently for multi-AI attribution."},
                 "verify_threshold": {"type": "integer", "minimum": 300, "maximum": 500, "default": 300, "description": "Deep live verification OOS threshold (integer 300-500, default 300)."},
                 "self_audit_confirmed": {"type": "boolean", "default": False, "description": "Set true after completing the pre-commit 6-point self-audit (if omissions exist, must ALSO supply self_audit_notes >= 15 chars)."},
