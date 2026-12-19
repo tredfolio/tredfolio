@@ -45,7 +45,7 @@ from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "tredfolio-local-mcp"
-SERVER_VERSION = "2.2.0"
+SERVER_VERSION = "2.3.0"
 
 NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
 
@@ -165,7 +165,7 @@ def split_tags(raw: str) -> list[str]:
 def safe_read_text(path: Path, max_chars: int = 32000) -> str:
     if not path.exists():
         return ""
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
     return text if len(text) <= max_chars else text[:max_chars] + "\n\n...[truncated for context budget]"
 
 
@@ -173,7 +173,7 @@ def safe_read_json(path: Path) -> Any:
     if not path.exists():
         return None
     try:
-        return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+        return json.loads(path.read_text(encoding="utf-8-sig", errors="replace"))
     except Exception:
         return None
 
@@ -205,6 +205,8 @@ def fetch_local_notes(vault: Path, include_purchased: bool = False) -> list[dict
             r["post_exit_mfe_r"] = parse_num(r.get("post_exit_mfe_r")) if "post_exit_mfe_r" in cols else None
             r["initial_stop_loss"] = str(r.get("initial_stop_loss", "") or "") if "initial_stop_loss" in cols else ""
             r["broker_account_id"] = str(r.get("broker_account_id", "") or "") if "broker_account_id" in cols else ""
+            r["emotion_tags"] = str(r.get("emotion_tags", "") or "") if "emotion_tags" in cols else ""
+            r["is_discipline_break"] = bool(r.get("is_discipline_break", 0)) if "is_discipline_break" in cols else False
         return rows
     finally:
         conn.close()
@@ -421,6 +423,8 @@ def tool_query_trades(vault: Path, args: dict[str, Any]) -> str:
             "market_regime": r["market_regime"],
             "classic_patterns": r["classic_patterns"],
             "tags": split_tags(str(r.get("tags", ""))),
+            "emotion_tags": split_tags(str(r.get("emotion_tags", ""))),
+            "is_discipline_break": bool(r.get("is_discipline_break", 0)),
             "indicators": r["indicators"],
             "is_demo_sandbox": r["is_demo_sandbox"],
             "agent_id": r["agent_id"],
@@ -548,19 +552,30 @@ def tool_get_habit_and_loss_audit(vault: Path, args: dict[str, Any]) -> str:
     ]
 
     by_tag: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    by_emotion: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_sym: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_tf: dict[str, list[dict[str, Any]]] = defaultdict(list)
     by_agent: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    breaks: list[dict[str, Any]] = []
+    compliant: list[dict[str, Any]] = []
 
     for r in filtered:
         for tg in split_tags(str(r.get("tags", ""))):
             by_tag[tg].append(r)
+        for et in split_tags(str(r.get("emotion_tags", ""))):
+            by_emotion[et].append(r)
+        if bool(r.get("is_discipline_break", 0)):
+            breaks.append(r)
+        else:
+            compliant.append(r)
         by_sym[str(r.get("symbol") or "(Unknown)")].append(r)
         by_tf[str(r.get("timeframe") or "(Unspecified)")].append(r)
         by_agent[r["agent_id"] or ("Demo Sandbox" if r["is_demo_sandbox"] else "Primary Live/Manual")].append(r)
 
     tag_stats = [{"tag": k, **summarize_metrics(v, sanitize_privacy=sanitize)} for k, v in by_tag.items()]
     tag_stats.sort(key=lambda x: (x["net_r"] if x["net_r"] is not None else 0.0))
+    emotion_stats = [{"emotion": k, **summarize_metrics(v, sanitize_privacy=sanitize)} for k, v in by_emotion.items()]
+    emotion_stats.sort(key=lambda x: (x["net_r"] if x["net_r"] is not None else 0.0))
 
     return json.dumps(
         {
@@ -568,6 +583,14 @@ def tool_get_habit_and_loss_audit(vault: Path, args: dict[str, Any]) -> str:
             "scope": scope,
             "privacy_sanitized": sanitize,
             "overall": summarize_metrics(filtered, sanitize_privacy=sanitize),
+            "discipline_profile": {
+                "total_trades": len(filtered),
+                "discipline_break_count": len(breaks),
+                "compliance_rate_pct": round(len(compliant) * 100.0 / len(filtered), 1) if filtered else None,
+                "compliant_metrics": summarize_metrics(compliant, sanitize_privacy=sanitize),
+                "discipline_break_metrics": summarize_metrics(breaks, sanitize_privacy=sanitize),
+                "by_emotion_tag": emotion_stats[:15],
+            },
             "most_costly_tags_first": tag_stats[:15],
             "best_performing_tags": list(reversed(tag_stats[-10:])) if tag_stats else [],
             "by_symbol": {k: summarize_metrics(v, sanitize_privacy=sanitize) for k, v in by_sym.items()},
@@ -579,11 +602,72 @@ def tool_get_habit_and_loss_audit(vault: Path, args: dict[str, Any]) -> str:
     )
 
 
+def _run_review_precommit_audit(payload: dict[str, Any]) -> tuple[list[str], list[str]]:
+    missing: list[str] = []
+    questions: list[str] = []
+    reviews = payload.get("reviews")
+    if isinstance(reviews, list) and reviews:
+        thin = 0
+        no_regime = 0
+        no_discipline = 0
+        no_next = 0
+        for r in reviews:
+            if not isinstance(r, dict):
+                continue
+            memo = str(r.get("memo", "") or "").strip()
+            if len(memo) < 35:
+                thin += 1
+            if not str(r.get("marketRegime", "") or "").strip() and not any(
+                k in memo.lower() for k in ("趋势", "震荡", "突破", "回调", "h4", "h1", "m30", "regime", "trend", "range")
+            ):
+                no_regime += 1
+            if r.get("isDisciplineBreak") is None and not r.get("emotionTags") and not any(
+                k in memo.lower() for k in ("纪律", "情绪", "心态", "冷静", "扛单", "追单", "discipline", "emotion")
+            ):
+                no_discipline += 1
+            if not str(r.get("nextAction", "") or "").strip() and not any(
+                k in memo.lower() for k in ("下一单", "改进", "下次", "反思", "next", "improve", "rule")
+            ):
+                no_next += 1
+        if thin:
+            missing.append(f"{thin} review(s) have a very brief memo (<35 chars).")
+            questions.append("Did you include the complete entry rationale, multi-timeframe context, and in-trade MFE/MAE or stop-loss management?")
+        if no_regime:
+            missing.append(f"{no_regime} review(s) omit higher-timeframe marketRegime context.")
+            questions.append("What higher-timeframe market regime (trend/range/news-volatility) framed each trade?")
+        if no_discipline:
+            missing.append(f"{no_discipline} review(s) omit explicit isDisciplineBreak / emotionTags assessment.")
+            questions.append("Did you honestly evaluate isDisciplineBreak (true/false) and emotionTags for each trade?")
+        if no_next:
+            missing.append(f"{no_next} review(s) omit a concrete counterfactual reflection or nextAction.")
+            questions.append("If replaying the trade, which objective cue warned early, and what exact nextAction should be checked before the next entry?")
+    return missing, questions
+
+
 def tool_submit_review_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str:
     payload = args.get("payload")
     if not isinstance(payload, dict):
         return "Error: 'payload' must be a JSON object following TREDFOLIO_AI_SYNC_V2."
     agent_id = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(args.get("agent_id", "agent") or "agent")).strip("_")[:24] or "agent"
+    self_audit_confirmed = bool(args.get("self_audit_confirmed", False))
+    self_audit_notes = str(args.get("self_audit_notes", "") or "").strip()
+
+    missing, questions = _run_review_precommit_audit(payload)
+    if missing and (not self_audit_confirmed or len(self_audit_notes) < 15):
+        return json.dumps(
+            {
+                "status": "needs_self_audit",
+                "missing_items": missing,
+                "self_check_questions": questions,
+                "black_box_notice": (
+                    "Once committed, trade reviews are permanently frozen (append-only; AI cannot overwrite prior memos, "
+                    "reassign strategy versions, erase discipline breaks, or flip Live/Demo flags). Please fix the omissions "
+                    "OR resubmit with BOTH self_audit_confirmed=true AND substantive self_audit_notes (>= 15 chars) explaining your review."
+                ),
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
 
     inbox = vault / "ai_inbox"
     inbox.mkdir(parents=True, exist_ok=True)
@@ -594,6 +678,8 @@ def tool_submit_review_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str:
         "protocol": payload.get("protocol", "TREDFOLIO_AI_SYNC_V2"),
         "source": "tredfolio-local-mcp",
         "agentId": agent_id,
+        "selfAuditConfirmed": self_audit_confirmed,
+        "selfAuditNotes": self_audit_notes,
         "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         **payload,
     }
@@ -605,7 +691,7 @@ def tool_submit_review_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str:
             "file": str(out_path),
             "note": (
                 "Draft saved to local ai_inbox/ with concurrent agent-safe filename. "
-                "Tredfolio Desktop will preview or auto-archive it without ever altering read-only broker prices/PnL."
+                "Tredfolio Desktop enforces append-only Black-Box immutability (never overwrites broker facts, prior reviews, or discipline records)."
             ),
         },
         ensure_ascii=False,
@@ -632,6 +718,7 @@ def tool_submit_pattern_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str
     pattern_entry: dict[str, Any] = {
         "name": name,
         "timeframe": str(args.get("timeframe", "M15") or "M15").strip(),
+        "polarity": str(args.get("polarity", "opportunity") or "opportunity").strip().lower(),
         "curve": clean_curve,
         "barCount": int(args.get("bar_count", 48) or 48),
         "sourceAgent": agent_id,
@@ -658,11 +745,12 @@ def tool_submit_pattern_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str
         {
             "status": "pattern_queued_for_studio_synthesis",
             "pattern_name": name,
+            "polarity": pattern_entry["polarity"],
             "points": len(clean_curve),
             "file": str(out_path),
             "note": (
-                "AI-mined pattern saved to ai_inbox/. Tredfolio Desktop will synthesize OHLC candlesticks in 0ms "
-                "and add it to the local Custom Pattern Library for 50,000-bar scanning & human review."
+                "AI-mined bipolar pattern saved to ai_inbox/. Tredfolio Desktop will synthesize OHLC candlesticks in 0ms "
+                "and add it to the local Custom Pattern Library (opportunity or avoidance slice) for 50,000-bar scanning."
             ),
         },
         ensure_ascii=False,
@@ -670,57 +758,314 @@ def tool_submit_pattern_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str
     )
 
 
+def tool_list_hypothesis_clusters(vault: Path, args: dict[str, Any]) -> str:
+    """Read-only SQLite query returning open-schema multi-view hypothesis clusters and their big-sample status."""
+    status_filter = str(args.get("status", "all") or "all").strip().lower()
+    polarity_filter = str(args.get("polarity", "all") or "all").strip().lower()
+    eligible_only = bool(args.get("eligible_only", False))
+
+    conn = open_readonly_db(vault)
+    if conn is None:
+        return json.dumps({"count": 0, "hypotheses": [], "note": "Local notes.db not found yet."}, ensure_ascii=False, indent=2)
+    try:
+        tables = {str(r[0]).lower() for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        if "hypothesis_clusters" not in tables:
+            return json.dumps({"count": 0, "hypotheses": [], "note": "No hypothesis_clusters table yet (upgrade to Tredfolio v1.6.3+)."}, ensure_ascii=False, indent=2)
+
+        rows = [dict(r) for r in conn.execute(
+            "SELECT * FROM hypothesis_clusters ORDER BY ai_strategy_eligible DESC, total_sample_count DESC, id DESC"
+        ).fetchall()]
+        out_items = []
+        for r in rows:
+            st = str(r.get("lifecycle_status") or "early_hypothesis").lower()
+            pol = str(r.get("polarity") or "profit").lower()
+            elig = bool(r.get("ai_strategy_eligible", 0))
+            if status_filter != "all" and st != status_filter:
+                continue
+            if polarity_filter != "all" and pol != polarity_filter:
+                continue
+            if eligible_only and not elig:
+                continue
+            try:
+                views = json.loads(r.get("views_json") or "[]")
+            except Exception:
+                views = []
+            out_items.append({
+                "id": r.get("id"),
+                "cluster_key": r.get("cluster_key"),
+                "title": r.get("title"),
+                "polarity": pol,
+                "strategy_key": r.get("strategy_key"),
+                "symbol": r.get("symbol"),
+                "timeframe": r.get("timeframe"),
+                "source_agent_id": r.get("source_agent_id"),
+                "source_model_name": r.get("source_model_name") or r.get("source_agent_id") or "",
+                "discovery_anchor_note_id": r.get("discovery_anchor_note_id", 0),
+                "discovery_anchor_order_count": r.get("discovery_anchor_order_count", 0),
+                "views": views,
+                "baseline_sample_count": r.get("baseline_sample_count", 0),
+                "oos_sample_count": r.get("oos_sample_count", 0),
+                "live_oos_sample_count": r.get("live_oos_sample_count", 0),
+                "live_oos_win_count": r.get("live_oos_win_count", 0),
+                "demo_oos_sample_count": r.get("demo_oos_sample_count", 0),
+                "demo_oos_win_count": r.get("demo_oos_win_count", 0),
+                "total_sample_count": r.get("total_sample_count", 0),
+                "win_count": r.get("win_count", 0),
+                "loss_count": r.get("loss_count", 0),
+                "baseline_win_rate_pct": r.get("baseline_win_rate_pct", 0.0),
+                "oos_win_rate_pct": r.get("oos_win_rate_pct", 0.0),
+                "win_rate_pct": r.get("win_rate_pct", 0.0),
+                "avg_r": r.get("avg_r", 0.0),
+                "control_win_rate_pct": r.get("control_win_rate_pct", 50.0),
+                "edge_delta_pct": r.get("edge_delta_pct", 0.0),
+                "oos_decay_pct": r.get("oos_decay_pct", 0.0),
+                "has_win_rate_decay_warning": bool(r.get("has_win_rate_decay_warning", 0)),
+                "ci_low_pct": r.get("ci_low_pct", 0.0),
+                "ci_high_pct": r.get("ci_high_pct", 0.0),
+                "z_score": r.get("z_score", 0.0),
+                "confidence_pct": r.get("confidence_pct", 0.0),
+                "verify_threshold": r.get("verify_threshold", 300),
+                "lifecycle_status": st,
+                "ai_strategy_eligible": elig,
+                "evaluation_summary": r.get("evaluation_summary", ""),
+                "last_evaluated_at": r.get("last_evaluated_at", ""),
+            })
+        # Also report live Prism readiness & live/virtual closed trade counts so any AI Agent immediately discovers Prism!
+        local_notes = fetch_local_notes(vault)
+        closed_notes = [n for n in local_notes if n.get("outcome_bucket") in ("win", "loss")]
+        closed_demo = sum(1 for n in closed_notes if n.get("is_demo_sandbox"))
+        closed_live = len(closed_notes) - closed_demo
+        closed_total = len(closed_notes)
+        return json.dumps(
+            {
+                "count": len(out_items),
+                "prism_status": {
+                    "byok_architecture": "User's own AI model performs open multi-view discovery; Tredfolio Desktop C# engine locks birth anchors, separates live vs virtual orders automatically, and computes Wilson 95% CI, Z-score & decay warnings.",
+                    "closed_trades_total": closed_total,
+                    "closed_live_trades": closed_live,
+                    "closed_demo_trades": closed_demo,
+                    "unlock_threshold": 100,
+                    "prism_unlocked": closed_total >= 100,
+                    "next_100_milestone": ((closed_total // 100) + 1) * 100,
+                    "prism_blind_oos_only_path": str(vault / "prism_blind_oos_only.json"),
+                    "prism_dataset_path": str(vault / "prism_scan_dataset.json"),
+                    "ai_inbox_path": str(vault / "ai_inbox"),
+                    "zero_hindsight_tip": "Stage A: read prism_blind_oos_only.json (zero outcomes) BEFORE prism_scan_dataset.json. Gold standard: set reviews[].preRegisteredPrisms while a trade is still open ('持仓中') — Tredfolio auto-promotes into OOS on close and requires brokerTicketId for Real Live OOS.",
+                },
+                "strategy_gate_rule": (
+                    "Prism Institutional Walk-Forward Dual-Track Gate: "
+                    "(1) Rolling 100-Trade Anchor: zero in-sample green lights; only unseen orders with note.id > discovery_anchor_note_id count as OOS; "
+                    "(2) Auto Live vs Virtual Split: each order carries is_demo_sandbox; virtual orders feed 'demo_screened' pre-screening (never live green light); "
+                    "only real live-account OOS (!is_demo_sandbox) unlocks light_verified (m>=30,Z>=1.65) -> medium_verified (m>=100,Z>=1.96) -> deep_verified (m>=300..500,Z>=2.58); "
+                    "(3) Decay Warning: >=12% drop from baseline_win_rate_pct to oos_win_rate_pct flags has_win_rate_decay_warning=true; "
+                    "(4) Multi-AI attribution permanent; dormant_invalidated clusters NEVER deleted."
+                ),
+                "hypotheses": out_items,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    finally:
+        conn.close()
+
+
+def tool_submit_hypothesis_draft_to_inbox(vault: Path, args: dict[str, Any]) -> str:
+    """Queue an open-schema multi-view hypothesis cluster or append new matching OOS order IDs into ai_inbox/."""
+    title = str(args.get("title", "") or "").strip()
+    cluster_key = str(args.get("cluster_key", "") or "").strip()
+    if not title and not cluster_key:
+        return "Error: either 'title' or 'cluster_key' is required."
+
+    agent_id = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(args.get("source_agent_id", "agent") or "agent")).strip("_")[:24] or "agent"
+    views = args.get("views") if isinstance(args.get("views"), list) else []
+    base_ids = [int(x) for x in (args.get("baseline_order_ids") or []) if isinstance(x, (int, float)) and int(x) > 0]
+    oos_ids = [int(x) for x in (args.get("oos_order_ids") or []) if isinstance(x, (int, float)) and int(x) > 0]
+    source_model = str(args.get("source_model_name", "") or "").strip()
+    self_audit_confirmed = bool(args.get("self_audit_confirmed", False))
+    self_audit_notes = str(args.get("self_audit_notes", "") or "").strip()
+
+    # Pre-Commit Self-Audit for brand-new Prism hypotheses (updating existing cluster with oos_ids skips this!)
+    is_new_submission = len(base_ids) > 0 and len(oos_ids) == 0
+    if is_new_submission:
+        h_missing: list[str] = []
+        h_questions: list[str] = []
+        if not source_model:
+            h_missing.append("Missing explicit source_model_name (e.g. DeepSeek / Claude / ChatGPT).")
+            h_questions.append("Please fill source_model_name with your exact model name for multi-AI attribution.")
+        if len(base_ids) < 12:
+            h_missing.append(f"Only {len(base_ids)} baseline_order_ids supplied (hard anti-overfitting minimum is >= 12).")
+            h_questions.append("New Prism hypotheses require >= 12 genuinely matching baseline orders (and >= 100 closed account trades). Did you exclude unrelated noise trades?")
+        if len(views) < 2:
+            h_missing.append(f"Only {len(views)} dimension(s) listed in views.")
+            h_questions.append("Did you check beyond a single angle (e.g., higher-TF structure, session/volatility, liquidity sweep, hold-time reaction, indicators, or post-loss psychology)? List all true dimensions (Dimension 1..N).")
+        combined_text = " ".join(f"{v.get('viewName','')} {v.get('summary','')} {v.get('evidence','')}" for v in views if isinstance(v, dict)).lower()
+        if not any(k in combined_text for k in ("失效", "反例", "例外", "不适用", "风险", "失败", "震荡", "点差", "滑点", "fail", "invalid", "counter", "risk", "regime")):
+            h_missing.append("No counterexamples or failure regime boundary mentioned.")
+            h_questions.append("Did you inspect failing counterexample trades and specify under which market regimes this hypothesis breaks down?")
+        if h_missing and (not self_audit_confirmed or len(self_audit_notes) < 15):
+            return json.dumps(
+                {
+                    "status": "needs_self_audit",
+                    "missing_items": h_missing,
+                    "self_check_questions": h_questions,
+                    "black_box_notice": (
+                        "Once born, a Prism hypothesis's title, polarity, original N dimensions, baselineOrderIds, and birth anchor "
+                        "are PERMANENTLY FROZEN (append-only oosOrderIds thereafter). Please fix omissions OR resubmit with BOTH "
+                        "self_audit_confirmed=true AND substantive self_audit_notes (>= 15 chars)."
+                    ),
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+
+    hyp_entry: dict[str, Any] = {
+        "clusterKey": cluster_key,
+        "title": title or cluster_key,
+        "polarity": str(args.get("polarity", "profit") or "profit").strip().lower(),
+        "strategyKey": str(args.get("strategy_key", "") or "").strip(),
+        "symbol": str(args.get("symbol", "") or "").strip(),
+        "timeframe": str(args.get("timeframe", "") or "").strip(),
+        "sourceAgentId": agent_id,
+        "sourceModelName": source_model or agent_id,
+        "views": views,
+        "baselineOrderIds": base_ids,
+        "oosOrderIds": oos_ids,
+    }
+    if args.get("verify_threshold") is not None:
+        hyp_entry["verifyThreshold"] = int(args["verify_threshold"])
+
+    inbox = vault / "ai_inbox"
+    inbox.mkdir(parents=True, exist_ok=True)
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    out_path = inbox / f"mcp_hyp_{agent_id}_{ts}_{os.getpid()}.json"
+    envelope = {
+        "schemaVersion": "2.0",
+        "protocol": "TREDFOLIO_AI_SYNC_V2",
+        "source": "tredfolio-local-mcp",
+        "agentId": agent_id,
+        "selfAuditConfirmed": self_audit_confirmed,
+        "selfAuditNotes": self_audit_notes,
+        "created_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "hypotheses": [hyp_entry],
+    }
+    out_path.write_text(json.dumps(envelope, ensure_ascii=False, indent=2), encoding="utf-8")
+    return json.dumps(
+        {
+            "status": "hypothesis_queued_for_local_recomputation",
+            "cluster_key": cluster_key or title,
+            "views_count": len(views),
+            "baseline_orders_count": len(base_ids),
+            "oos_orders_count": len(oos_ids),
+            "file": str(out_path),
+            "note": (
+                "Queued to ai_inbox/. Tredfolio Desktop enforces immutable birth definitions (append-only oosOrderIds), "
+                "dual-lock anti-lookahead, positive-expectancy anti-Martingale guards, and Walk-Forward Dual-Track "
+                "(Light >=30 / Medium >=100 / Deep >=300) recomputation directly from SQLite."
+            ),
+        },
+        ensure_ascii=False,
+        indent=2,
+    )
+
+
+READONLY_ANNOTATIONS = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": False,
+}
+
+INBOX_QUEUE_ANNOTATIONS = {
+    "readOnlyHint": False,
+    "destructiveHint": False,
+    "idempotentHint": False,
+    "openWorldHint": False,
+}
+
+
 TOOLS = [
     {
         "name": "get_trader_memory",
-        "description": "Read the trader's permanent local AI_TRADER_MEMORY.md file to eliminate cross-session AI amnesia.",
+        "description": (
+            "Read the trader's permanent local AI_TRADER_MEMORY.md file to restore cross-session context before any review or strategy session. "
+            "Use this tool first when starting a new conversation; use query_trades or get_strategy_performance_breakdown instead when you need filtered trade rows or quantitative metrics. "
+            "Returns Markdown text containing account overview, strategy version evolution (v1.0 -> v1.2), recurring emotional leaks, Prism hypothesis summary, and Black-Box integrity status. "
+            "Side effects: strictly read-only. Returns an informative fallback message if AI_TRADER_MEMORY.md has not been generated yet."
+        ),
+        "annotations": {"title": "Read Permanent Local Trader Memory", **READONLY_ANNOTATIONS},
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "search_strategies_by_regime",
         "description": (
-            "Search versioned strategies (v1.0 -> v1.1 -> v1.2) by market regime tag, volatility cycle, "
-            "symbol, or indicator to reuse a proven baseline when a market regime returns."
+            "Search saved strategy definitions and versioned rule sets (v1.0 -> v1.2) in local strategies_snapshot.json by market regime, volatility profile, symbol, or indicator keyword. "
+            "Use this tool to inspect strategy rules, entry/risk criteria, indicators, and linked Prisms; use get_strategy_performance_breakdown instead for statistical win-rate, expectancy R, and 70/30 OOS metrics. "
+            "Returns JSON with keys: count (integer), query (string), and strategies (array of strategy objects with strategyKey, versionLabel, rules, indicators, and battleStats). "
+            "Side effects: strictly read-only. Returns count=0 if no strategies match."
         ),
+        "annotations": {"title": "Search Versioned Strategies by Market Regime", **READONLY_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
             "properties": {
-                "regime_query": {"type": "string", "description": "Regime label, symbol, or indicator keyword."},
-                "include_all_versions": {"type": "boolean", "default": True},
+                "regime_query": {
+                    "type": "string",
+                    "description": "Case-insensitive substring matching market regime, symbol, strategy name, or indicator (e.g. 'XAUUSD', 'range', 'EMA200'). Omit or pass empty string to return all strategies.",
+                },
+                "include_all_versions": {
+                    "type": "boolean",
+                    "default": True,
+                    "description": "Set true (default) to include frozen historical versions (v1.0, v1.1) alongside latest; set false to return only the latest version of each strategy.",
+                },
             },
             "additionalProperties": False,
         },
     },
     {
         "name": "list_pending_orders",
-        "description": "List read-only broker-synced orders awaiting structured review from pending_orders_snapshot.json.",
+        "description": (
+            "List the most recent broker-synced orders waiting for review from local pending_orders_snapshot.json. "
+            "Use this tool specifically for quick inbox triage of recent unreviewed executions; use query_trades instead for custom filtering by symbol, date range, strategy, outcome, or privacy sanitization. "
+            "Returns JSON with keys: totalRecentOrders, unreviewedOrderCount, and orders (array of recent trade snapshots with noteId, brokerTicketId, entry/exit, R-multiple, and MFE/MAE). "
+            "Side effects: strictly read-only. Returns an empty orders array if pending_orders_snapshot.json does not exist yet."
+        ),
+        "annotations": {"title": "List Broker-Synced Pending Orders", **READONLY_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
-            "properties": {"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 25}},
+            "properties": {
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum number of most recent pending orders to return (integer between 1 and 100, default 25).",
+                }
+            },
             "additionalProperties": False,
         },
     },
     {
         "name": "query_trades",
         "description": (
-            "Directly query local notes.db in strict SQLite read-only mode (mode=ro) by symbol, date range, "
-            "strategy/version, regime/tag, agent_id, live/demo scope, or outcome. Supports sanitize_privacy=true "
-            "to hide real dollar PnL, lot sizes, broker names, and ticket IDs while exposing pure R-multiples and reasoning."
+            "Query individual local trade records directly from notes.db in strict SQLite read-only mode (mode=ro) with flexible filters. "
+            "Use this tool to inspect specific trade rows, memos, indicators, and MFE/MAE; use get_strategy_performance_breakdown for aggregated strategy stats or list_pending_orders for quick recent-order triage. "
+            "Returns JSON with keys: vault, privacy_sanitized, scope, summary (aggregate win/loss/expectancy metrics), and trades (array of matching trade objects). "
+            "Side effects: strictly read-only; purchased commercial packs are always excluded. Returns an empty trades array if notes.db is absent or no rows match."
         ),
+        "annotations": {"title": "Query Local Trade Ledger (Read-Only SQLite)", **READONLY_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
             "properties": {
-                "symbol": {"type": "string"},
-                "strategy_name": {"type": "string"},
-                "strategy_version": {"type": "string"},
-                "tag_or_regime": {"type": "string"},
-                "agent_id": {"type": "string"},
-                "scope": {"type": "string", "enum": ["all", "live", "demo"], "default": "all"},
-                "outcome": {"type": "string", "enum": ["all", "win", "loss"], "default": "all"},
-                "date_from": {"type": "string", "description": "YYYY-MM-DD"},
-                "date_to": {"type": "string", "description": "YYYY-MM-DD"},
-                "sanitize_privacy": {"type": "boolean", "default": False},
-                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                "symbol": {"type": "string", "description": "Case-insensitive instrument substring filter (e.g. 'XAUUSD', 'EURUSD', 'NQ')."},
+                "strategy_name": {"type": "string", "description": "Case-insensitive strategy name substring filter."},
+                "strategy_version": {"type": "string", "description": "Exact strategy version label filter (e.g. 'v1.0', 'v1.2')."},
+                "tag_or_regime": {"type": "string", "description": "Case-insensitive substring matching tags, classicPatterns, or marketRegime."},
+                "agent_id": {"type": "string", "description": "Multi-agent sandbox identifier filter (e.g. 'Agent1')."},
+                "scope": {"type": "string", "enum": ["all", "live", "demo"], "default": "all", "description": "Ledger track filter: 'all' (default), 'live' real account only, or 'demo' virtual AI sandbox only."},
+                "outcome": {"type": "string", "enum": ["all", "win", "loss"], "default": "all", "description": "Outcome bucket filter: 'all' (default), 'win', or 'loss'."},
+                "date_from": {"type": "string", "description": "Inclusive start date in YYYY-MM-DD format (e.g. '2026-12-01')."},
+                "date_to": {"type": "string", "description": "Inclusive end date in YYYY-MM-DD format (e.g. '2026-12-31')."},
+                "sanitize_privacy": {"type": "boolean", "default": False, "description": "Set true to redact dollar PnL, lot sizes, broker names, and ticket IDs while preserving R-multiples and reasoning."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50, "description": "Maximum number of trade rows returned (integer 1-200, default 50)."},
             },
             "additionalProperties": False,
         },
@@ -728,16 +1073,18 @@ TOOLS = [
     {
         "name": "get_strategy_performance_breakdown",
         "description": (
-            "Compute objective read-only performance metrics per strategy version (v1.0 vs v1.1) and per market regime: "
-            "sample count, win rate, profit factor, avg win/loss R, expectancy R, max drawdown R, and chronological "
-            "70% In-Sample vs 30% Out-of-Sample stability split."
+            "Compute aggregated quantitative performance metrics grouped by strategy version (v1.0 vs v1.1) and market regime directly from read-only SQLite. "
+            "Use this tool to compare strategy versions, check 70/30 In-Sample vs Out-of-Sample stability, and inspect low-sample overfit warnings; use get_habit_and_loss_audit instead to rank emotional/tag leaks, or search_strategies_by_regime to read strategy rule text. "
+            "Returns JSON with keys: vault, scope, privacy_sanitized, total_strategies_versions, breakdown (per-version overall metrics, chronological_split, black_box_audit verdict, and by_market_regime), and compliance_note. "
+            "Side effects: strictly read-only."
         ),
+        "annotations": {"title": "Analyze Strategy Version & OOS Performance", **READONLY_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
             "properties": {
-                "strategy_name": {"type": "string"},
-                "scope": {"type": "string", "enum": ["all", "live", "demo"], "default": "all"},
-                "sanitize_privacy": {"type": "boolean", "default": False},
+                "strategy_name": {"type": "string", "description": "Optional case-insensitive strategy name substring filter; omit to analyze all strategies."},
+                "scope": {"type": "string", "enum": ["all", "live", "demo"], "default": "all", "description": "Ledger track filter: 'all' (default), 'live', or 'demo'."},
+                "sanitize_privacy": {"type": "boolean", "default": False, "description": "Set true to omit dollar PnL totals and return pure R-multiple metrics."},
             },
             "additionalProperties": False,
         },
@@ -745,14 +1092,50 @@ TOOLS = [
     {
         "name": "get_habit_and_loss_audit",
         "description": (
-            "Audit recurring emotional/execution tags, symbols, timeframes, and multi-agent demo accounts directly "
-            "from read-only notes.db to surface the most expensive recurring habits and strongest edge pockets."
+            "Audit behavioral discipline, recurring emotional leaks, and tag/symbol/timeframe expectancy directly from read-only SQLite. "
+            "Use this tool to find behavioral mistakes (FOMO, revenge trading, early exits) and compare compliant vs discipline-break trades; use get_strategy_performance_breakdown instead for versioned strategy rule performance. "
+            "Returns JSON with keys: vault, scope, privacy_sanitized, overall, discipline_profile (compliance_rate_pct, compliant_metrics, discipline_break_metrics, by_emotion_tag), most_costly_tags_first, best_performing_tags, by_symbol, by_timeframe, and by_agent_or_account. "
+            "Side effects: strictly read-only."
         ),
+        "annotations": {"title": "Audit Recurring Habits & Discipline Leaks", **READONLY_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
             "properties": {
-                "scope": {"type": "string", "enum": ["all", "live", "demo"], "default": "all"},
-                "sanitize_privacy": {"type": "boolean", "default": False},
+                "scope": {"type": "string", "enum": ["all", "live", "demo"], "default": "all", "description": "Ledger track filter: 'all' (default), 'live', or 'demo'."},
+                "sanitize_privacy": {"type": "boolean", "default": False, "description": "Set true to redact dollar totals and report pure R metrics."},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "list_hypothesis_clusters",
+        "description": (
+            "Read all Prism Plan open-schema N-dimensional profit/loss hypothesis clusters and readiness status from local read-only SQLite. "
+            "Use this tool to inspect existing Prisms, birth anchors, Live vs Virtual OOS progress, Wilson 95% CI, Z-score, decay warnings, and the path to physically isolated prism_blind_oos_only.json before proposing or updating hypotheses via submit_hypothesis_draft_to_inbox. "
+            "Returns JSON with keys: count, prism_status (closed trade counts, unlock status, blind OOS file path, dataset path, inbox path), strategy_gate_rule, and hypotheses (array of cluster objects). "
+            "Side effects: strictly read-only; dormant clusters are preserved and never deleted."
+        ),
+        "annotations": {"title": "List Prism N-Dimensional Hypothesis Pool (Walk-Forward Dual-Track)", **READONLY_ANNOTATIONS},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": ["all", "candidate_observing", "demo_screened", "light_verified", "medium_verified", "deep_verified", "overfit_warning", "dormant_invalidated"],
+                    "default": "all",
+                    "description": "Filter by Prism 7-state Walk-Forward lifecycle status (default 'all').",
+                },
+                "polarity": {
+                    "type": "string",
+                    "enum": ["all", "profit", "loss", "neutral"],
+                    "default": "all",
+                    "description": "Filter by cluster polarity: 'all' (default), 'profit' (opportunity), 'loss' (avoidance minefield), or 'neutral'.",
+                },
+                "eligible_only": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Set true to return only clusters that passed Real Live OOS verification (Light >=30 / Medium >=100 / Deep >=300 with positive expectancy) and are eligible for strategy rules.",
+                },
             },
             "additionalProperties": False,
         },
@@ -760,14 +1143,19 @@ TOOLS = [
     {
         "name": "submit_review_draft_to_inbox",
         "description": (
-            "Drop a concurrent-safe TREDFOLIO_AI_SYNC_V2 trade review or strategy-upgrade JSON draft into local ai_inbox/ "
-            "for human preview inside Tredfolio (never writes SQLite directly; never executes trades)."
+            "Queue a TREDFOLIO_AI_SYNC_V2 trade review, open-trade Prism pre-registration (preRegisteredPrisms), or strategy version upgrade JSON draft into local ai_inbox/. "
+            "Use this tool for trade reviews and strategy updates; use submit_pattern_draft_to_inbox for K-line curves or submit_hypothesis_draft_to_inbox for Prism hypothesis clusters. "
+            "Returns JSON with status='queued_for_human_preview' and saved file path, OR status='needs_self_audit' with missing_items and self_check_questions if blind spots exist and substantive self_audit_notes (>=15 chars) were not supplied. "
+            "Side effects: creates one timestamped JSON file in ai_inbox/ (never writes SQLite directly, never alters broker prices/PnL, never executes trades)."
         ),
+        "annotations": {"title": "Queue Trade Review or Strategy Draft to Inbox", **INBOX_QUEUE_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
             "properties": {
-                "payload": {"type": "object"},
-                "agent_id": {"type": "string", "description": "Optional agent tag for multi-agent parallel isolation."},
+                "payload": {"type": "object", "description": "JSON object conforming to TREDFOLIO_AI_SYNC_V2 schema (strategies, reviews with optional preRegisteredPrisms while open, customPatterns, hypotheses)."},
+                "agent_id": {"type": "string", "description": "Optional agent identifier for concurrent multi-agent filename isolation (alphanumeric/dash/underscore, max 24 chars, e.g. 'Agent1')."},
+                "self_audit_confirmed": {"type": "boolean", "default": False, "description": "Set true after completing the pre-commit 6-point self-audit checklist (if omissions exist, must ALSO supply self_audit_notes >= 15 chars)."},
+                "self_audit_notes": {"type": "string", "description": "Substantive self-audit confirmation note (>= 15 chars) addressing checklist blind spots when overriding audit warnings."},
             },
             "required": ["payload"],
             "additionalProperties": False,
@@ -776,24 +1164,72 @@ TOOLS = [
     {
         "name": "submit_pattern_draft_to_inbox",
         "description": (
-            "Submit an AI-mined high-win-rate normalized K-line curve (e.g. 64 points) into local ai_inbox/ so "
-            "Tredfolio Desktop synthesizes realistic OHLC candlesticks in 0ms and saves it to the Custom Pattern Library."
+            "Queue an AI-mined normalized K-line shape curve (minimum 8 numeric points, typically 64) into local ai_inbox/ as a green Opportunity slice or red Avoidance slice for the Custom Pattern Library. "
+            "Use this tool specifically for visual K-line geometry curves; use submit_hypothesis_draft_to_inbox for multi-dimensional statistical rules or submit_review_draft_to_inbox for trade notes. "
+            "Returns JSON with status='pattern_queued_for_studio_synthesis', pattern_name, polarity, points, and saved file path (or an error string if curve has <8 valid numbers). "
+            "Side effects: creates one JSON draft file in ai_inbox/ for local OHLC candlestick synthesis inside Tredfolio Desktop."
         ),
+        "annotations": {"title": "Queue Bipolar K-Line Pattern Slice Draft", **INBOX_QUEUE_ANNOTATIONS},
         "inputSchema": {
             "type": "object",
             "properties": {
-                "name": {"type": "string", "description": "Pattern name (e.g. Gold Asian Sweep Reversal)."},
-                "timeframe": {"type": "string", "default": "M15"},
-                "curve": {"type": "array", "items": {"type": "number"}, "description": "Normalized curve array (>= 8 points, typically 64)."},
-                "bar_count": {"type": "integer", "default": 48},
-                "source_agent": {"type": "string", "default": "agent"},
-                "sample_count": {"type": "integer"},
-                "win_rate_pct": {"type": "number"},
-                "avg_r": {"type": "number"},
-                "insight_text": {"type": "string"},
-                "memo": {"type": "string"},
+                "name": {"type": "string", "description": "Pattern slice name (e.g. 'Gold Asian Sweep Reversal' or 'False Breakout Trap')."},
+                "timeframe": {"type": "string", "default": "M15", "description": "Reference timeframe (e.g. 'M5', 'M15', 'H1'; default 'M15')."},
+                "polarity": {"type": "string", "enum": ["opportunity", "avoidance"], "default": "opportunity", "description": "'opportunity' (default) for winning setup slice or 'avoidance' for losing minefield slice."},
+                "curve": {"type": "array", "items": {"type": "number"}, "description": "Normalized price curve array (>= 8 finite numbers, typically 64)."},
+                "bar_count": {"type": "integer", "default": 48, "description": "Synthesized OHLC bar count (20-88, default 48)."},
+                "source_agent": {"type": "string", "default": "agent", "description": "Originating agent identifier (e.g. 'Agent1')."},
+                "sample_count": {"type": "integer", "description": "Optional supporting trade sample count."},
+                "win_rate_pct": {"type": "number", "description": "Optional empirical win rate percentage (0-100)."},
+                "avg_r": {"type": "number", "description": "Optional average realized R-multiple."},
+                "insight_text": {"type": "string", "description": "Concise structural summary of the candlestick slice."},
+                "memo": {"type": "string", "description": "Additional regime conditions or statistical notes."},
             },
             "required": ["name", "curve"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "submit_hypothesis_draft_to_inbox",
+        "description": (
+            "Queue a Prism Plan open-schema N-dimensional profit/loss hypothesis cluster (or append post-anchor blind OOS order IDs to an existing cluster) into local ai_inbox/. "
+            "Use this tool for Prism hypotheses after reading list_hypothesis_clusters and prism_blind_oos_only.json; use submit_review_draft_to_inbox for individual trade reviews or submit_pattern_draft_to_inbox for K-line curves. "
+            "Brand-new hypotheses require >=100 closed vault trades and >=12 baseline_order_ids; Real Live OOS requires broker-receipt trades. "
+            "Returns JSON with status='hypothesis_queued_for_local_recomputation' and saved file path, OR status='needs_self_audit' if new-cluster omissions exist without substantive self_audit_notes (>=15 chars). "
+            "Side effects: creates one JSON draft file in ai_inbox/ (birth definitions are permanently frozen once imported by Tredfolio Desktop)."
+        ),
+        "annotations": {"title": "Queue Multi-View Hypothesis or OOS Observation", **INBOX_QUEUE_ANNOTATIONS},
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cluster_key": {"type": "string", "description": "Stable unique key for creating or updating an existing hypothesis (e.g. 'xau_high_vol_sweep')."},
+                "title": {"type": "string", "description": "Human-readable hypothesis title describing the recurring profit edge or loss minefield."},
+                "polarity": {"type": "string", "enum": ["profit", "loss", "neutral"], "default": "profit", "description": "'profit' (default), 'loss' avoidance cluster, or 'neutral' observation."},
+                "strategy_key": {"type": "string", "description": "Optional related strategyKey."},
+                "symbol": {"type": "string", "description": "Optional primary instrument (e.g. 'XAUUSD')."},
+                "timeframe": {"type": "string", "description": "Optional primary timeframe (e.g. 'M15')."},
+                "source_agent_id": {"type": "string", "default": "agent", "description": "Originating agent ID (e.g. 'Agent1')."},
+                "views": {
+                    "type": "array",
+                    "description": "Arbitrary open-schema dimensions invented by AI (unlimited Dimension 1..N, zero rigid category cap).",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "viewName": {"type": "string", "description": "Free-form dimension title (e.g. 'Dimension 1 · Candle Compression', 'Dimension 2 · Liquidity Sweep Rhythm')."},
+                            "summary": {"type": "string", "description": "Plain-language observation from this specific angle."},
+                            "evidence": {"type": "string", "description": "Concrete supporting cues observed across the referenced orders."},
+                            "linkedPatternName": {"type": "string", "description": "Optional Custom Pattern Library name if a 2D K-line slice is attached."},
+                        },
+                    },
+                },
+                "baseline_order_ids": {"type": "array", "items": {"type": "integer"}, "description": "Local SQLite note IDs or brokerTicketIds supporting the initial hypothesis (minimum 12 for brand-new clusters)."},
+                "oos_order_ids": {"type": "array", "items": {"type": "integer"}, "description": "Post-anchor blind OOS note IDs or brokerTicketIds matched after hypothesis birth (additive only)."},
+                "source_model_name": {"type": "string", "description": "Discovering AI model name (e.g. 'DeepSeek-R1', 'Claude-Sonnet', 'Doubao') stamped permanently for multi-AI attribution."},
+                "verify_threshold": {"type": "integer", "minimum": 300, "maximum": 500, "default": 300, "description": "Deep live verification OOS threshold (integer 300-500, default 300)."},
+                "self_audit_confirmed": {"type": "boolean", "default": False, "description": "Set true after completing the pre-commit 6-point self-audit (if omissions exist, must ALSO supply self_audit_notes >= 15 chars)."},
+                "self_audit_notes": {"type": "string", "description": "Substantive self-audit confirmation note (>= 15 chars) explaining why any flagged omissions are intentional."},
+            },
+            "required": ["title"],
             "additionalProperties": False,
         },
     },
@@ -806,8 +1242,10 @@ TOOL_HANDLERS = {
     "query_trades": tool_query_trades,
     "get_strategy_performance_breakdown": tool_get_strategy_performance_breakdown,
     "get_habit_and_loss_audit": tool_get_habit_and_loss_audit,
+    "list_hypothesis_clusters": tool_list_hypothesis_clusters,
     "submit_review_draft_to_inbox": tool_submit_review_draft_to_inbox,
     "submit_pattern_draft_to_inbox": tool_submit_pattern_draft_to_inbox,
+    "submit_hypothesis_draft_to_inbox": tool_submit_hypothesis_draft_to_inbox,
 }
 
 
@@ -882,14 +1320,16 @@ def run_cli(args: argparse.Namespace) -> None:
             "scope": args.scope,
             "sanitize_privacy": args.sanitize,
         }))
+    elif cmd == "hypotheses":
+        print(tool_list_hypothesis_clusters(vault, {"status": "all", "polarity": "all"}))
     else:
         raise SystemExit(f"Unknown --cli command: {cmd}")
 
 
 def main() -> None:
     if len(sys.argv) > 1 and ("--cli" in sys.argv or "-h" in sys.argv or "--help" in sys.argv):
-        p = argparse.ArgumentParser(description="Tredfolio Local MCP Server & Read-Only Research CLI v2.0")
-        p.add_argument("--cli", choices=["memory", "search-regime", "pending", "query-trades", "strategy-breakdown", "habit-audit"])
+        p = argparse.ArgumentParser(description="Tredfolio Local MCP Server & Read-Only Research CLI v2.3")
+        p.add_argument("--cli", choices=["memory", "search-regime", "pending", "query-trades", "strategy-breakdown", "habit-audit", "hypotheses"])
         p.add_argument("--vault", default="", help="Override Tredfolio vault folder")
         p.add_argument("--symbol", default="")
         p.add_argument("--strategy", default="")
