@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://tredfolio.com"><img src="https://img.shields.io/badge/Official%20Website-tredfolio.com-D8B57C?style=for-the-badge" alt="Official Website" /></a>
-  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.6.3-1E40AF?style=for-the-badge" alt="Latest Release v1.6.3" /></a>
+  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.6.3.1-1E40AF?style=for-the-badge" alt="Latest Release v1.6.3.1" /></a>
   <a href="https://tredfolio.com/manuals.html"><img src="https://img.shields.io/badge/User%20Guides-15%20Languages%20PDF-059669?style=for-the-badge" alt="15-Language User Guides" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0F172A?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Storage-100%25%20Local%20SQLite-10B981?style=for-the-badge" alt="100% Local SQLite" />
@@ -18,7 +18,7 @@
 
 <p align="center">
   <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
-  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.3)</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.3.1)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
@@ -59,13 +59,13 @@ Tredfolio is market-agnostic and built for global discretionary, prop-firm, and 
 
 | Capability | What It Does |
 | :--- | :--- |
-| **💎 Prism Plan Walk-Forward Engine (`v1.6.3` Pro)** | Unlocks at 100 closed trades (cross-strategy): your own AI discovers unlimited N-dimensional profit or avoidance clusters while Tredfolio locks birth watermarks, separates Virtual Demo pre-screening from broker-receipt Real Live OOS (`30 / 100 / 300`), and computes Wilson 95% CI, Z-score, Anti-Martingale positive-expectancy guard & ≥12% decay alerts. |
-| **🛡️ Tamper-Proof Black Box & 6-Point AI Self-Audit (`v1.6.3`)** | Append-only trade reviews, immutable discipline flags, closed-trade cross-version blame lock, **14-field HMAC-SHA256 seals + external DPAPI deletion ledger**, open-trade zero-hindsight `preRegisteredPrisms`, physically isolated `prism_blind_oos_only.json`, and 6-point AI pre-commit self-audit. |
-| **⚡ 18ms Visual Similarity % Radar + ≥95% Alert Group (`v1.6.3`)** | Scans live MT4/MT5 K-lines, bipolar green/red custom pattern slices, or `Ctrl+Shift+S` screenshots against up to 50,000 real bars — elevating **≥95% lookalike traps** into a dedicated priority warning block before entry. |
+| **💎 Prism Plan Walk-Forward Engine (`v1.6.3.1` Pro)** | Unlocks at 100 closed trades (cross-strategy): your own AI discovers unlimited N-dimensional profit or avoidance clusters while Tredfolio locks birth watermarks, separates Virtual Demo pre-screening from broker-receipt Real Live OOS (`30 / 100 / 300`), and computes Wilson 95% CI, Z-score, Anti-Martingale positive-expectancy guard & ≥12% decay alerts. |
+| **🛡️ Tamper-Proof Black Box & 6-Point AI Self-Audit (`v1.6.3.1`)** | Append-only trade reviews, immutable discipline flags, closed-trade cross-version blame lock, **14-field HMAC-SHA256 seals + external DPAPI deletion ledger**, open-trade zero-hindsight `preRegisteredPrisms`, physically isolated `prism_blind_oos_only.json`, and 6-point AI pre-commit self-audit. |
+| **⚡ 18ms Visual Similarity % Radar + ≥95% Alert Group (`v1.6.3.1`)** | Scans live MT4/MT5 K-lines, bipolar green/red custom pattern slices, or `Ctrl+Shift+S` screenshots against up to 50,000 real bars — elevating **≥95% lookalike traps** into a dedicated priority warning block before entry. |
 | **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Gemini, Kimi, Cursor, and local AI agents**. Open any new AI chat window and inherit your full strategy evolution (`v1.0 → v1.1`), recurring mistake profile, and broker facts in 1 second. |
-| **🌿 3-Layer Strategy Library + Strategy-View Browsing (`v1.6.3`)** | Left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with permanently frozen per-version battle stats, **1-click AI Strategy Upgrade**, and **Strategy-view order browsing** (newest version on top). |
+| **🌿 3-Layer Strategy Library + Strategy-View Browsing (`v1.6.3.1`)** | Left strategy list → right version comparison (`v1.0 → v1.1 → v1.2`) with permanently frozen per-version battle stats, **1-click AI Strategy Upgrade**, and **Strategy-view order browsing** (newest version on top). |
 | **🔒 Open-Source Read-Only Broker Sync & Standalone Bridges** | Supports **MT4/MT5** live read-only bridge (standalone `.ex4` / `.mq5` packs for multi-terminal PCs), **cTrader, NinjaTrader 8**, plus plugin-free CSV import for **TradingView, Tradovate, IBKR, Binance/OKX/Bybit & China A-shares**. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
-| **🌍 15 Global Languages + 14-Page Official PDF Guides (`v1.6.3`)** | Full native desktop UI (2,761 keys · 0 leaks) & 14-page A4 PDF User Guides across 15 languages — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
+| **🌍 15 Global Languages + 14-Page Official PDF Guides (`v1.6.3.1`)** | Full native desktop UI (2,761 keys · 0 leaks) & 14-page A4 PDF User Guides across 15 languages — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
 
 ---
 

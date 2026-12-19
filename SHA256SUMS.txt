@@ -1,2 +1,3 @@
-7044cef392f438447e1d0992b09020a8c4374ec81a8e8e602c0c23c6322ca331  Tredfolio_Setup_Bundle_v1.6.3.zip
-6a2d9ab3c9d5dc4c3fef05538668a06b6fac41adfea40cf2a6358deeaaf0958a  Tredfolio_Portable_v1.6.3.zip
+# Tredfolio Official Release Checksums (v1.6.3.1)
+230c42c294a1f8cf8522b035781b25353b07a286b7be4ad911237b5210e62919  Tredfolio_Setup_Bundle_v1.6.3.1.zip
+adf44b1886fb096c58d5e40cd3647433ce566775403c6f798f2efda23cfd5566  Tredfolio_Portable_v1.6.3.1.zip
