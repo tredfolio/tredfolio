@@ -11,13 +11,17 @@
   <img src="https://img.shields.io/badge/Languages-15%20Global%20UI-6366F1?style=for-the-badge" alt="15 Languages" />
 </p>
 
-<h3 align="center">
-  Local-First Desktop Trading Journal, 18ms Visual K-Line Matcher &amp; Cross-AI Permanent Memory Engine<br/>
-  for Forex, Gold (XAUUSD), Indices &amp; Futures, Crypto, US Equities &amp; Funded Account Traders.
-</h3>
+<h2 align="center">
+  We Won't Make You Money. We Help You Keep It.
+</h2>
+
+<h4 align="center">
+  Finding an edge is always your job as a trader.<br/>
+  Tredfolio is a 100% local-first Windows desktop trading black box, 18ms visual K-line matcher &amp; cross-AI permanent memory engine — built to cut avoidable drawdowns and keep your edge sustainable across Forex, Gold (XAUUSD), Indices, Futures, Crypto &amp; Equities.
+</h4>
 
 <p align="center">
-  <strong>Zero cloud lock-in · Zero broker password custody · Zero monthly subscriptions · Open-source read-only bridges</strong><br/>
+  <strong>100% Local SQLite · Zero cloud uploads · Zero broker passwords · Zero monthly subscriptions · Open-source read-only bridges · Core free forever</strong><br/>
   <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.3.1)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
@@ -28,14 +32,18 @@
 
 ---
 
-## Why Tredfolio?
+## Why Tredfolio? (No Signals, No Hype)
 
-Most trading journals fail active traders for three reasons:
-1. **Cloud Subscription Fatigue & Privacy Risk** — Uploading years of trading edge, entries, and PnL to a $30–$50/month SaaS cloud is expensive and unnecessary.
-2. **Human Memory & AI Amnesia** — Under live market pressure on XAUUSD, Forex, NQ/ES futures, or BTC perpetuals, traders repeat the exact same losing setups; meanwhile, every new ChatGPT / Claude / DeepSeek / Gemini chat forgets your strategy rules and past discipline leaks.
-3. **Manual Screenshot Friction** — Taking, cropping, and organizing entry & post-exit charts by hand kills journaling consistency within a week.
+What breaks most traders is never a lack of winning weeks — it is giving back months of hard-earned profits when the market regime shifts, or repeating the exact same hidden mistake under live pressure.
 
-**Tredfolio** solves all three as a fast, native Windows 10/11 desktop app (`.NET 10 + SQLite WAL`) whose core ledger stays **100% on your own hard drive** — while keeping its broker sync bridge **100% open-source and read-only** right here on GitHub for full public security audit.
+**Tredfolio** will not trade for you and will never promise profits. Built as a fast, native Windows 10/11 desktop app (`.NET 10 + 100% local SQLite WAL`), it focuses strictly on **keeping your edge sustainable** and **cutting avoidable drawdowns**:
+1. **100% Local-First Privacy & Zero Subscriptions** — Your entire trade ledger, charts, and strategy edge stay 100% on your own hard drive (zero cloud uploads, zero broker password custody, zero $30–$50/month SaaS lock-in).
+2. **Cut Avoidable Drawdowns (18ms Brake + Tamper-Proof Black Box)** — Compare live charts against years of your own history in 18ms before clicking buy/sell, lock closed fills inside a 14-field tamper-proof black box with automatic MFE/MAE, and isolate EA/AI demo bots in clean sandboxes.
+3. **Keep Your Edge Sustainable (Blind OOS + Cross-AI Permanent Memory)** — Markets always cycle. Prism tests rules strictly on unseen future fills to flag regime decay early, while our MIT open-source local MCP server (`Glama TDQS A · 4.6/5.0`) gives Claude, ChatGPT, DeepSeek, or Gemini persistent, read-only access to your real history without vendor lock-in.
+
+All broker sync bridges (`MT4 / MT5`) and the local MCP server stay **100% MIT open-source and strictly read-only** right here on GitHub for full public security audit.
+
+> *Strictly a personal desktop trade review and empirical statistics tool — never financial advice.*
 
 ---
 
