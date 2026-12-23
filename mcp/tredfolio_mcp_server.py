@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Tredfolio Local MCP Server & Read-Only Research CLI (v2.2.0)
+Tredfolio Local MCP Server & Read-Only Research CLI (v2.4.0)
 License: MIT
 Repository: https://github.com/tredfolio/tredfolio
 Website: https://tredfolio.com/agents.html
@@ -45,9 +45,20 @@ from typing import Any
 
 PROTOCOL_VERSION = "2024-11-05"
 SERVER_NAME = "tredfolio-local-mcp"
-SERVER_VERSION = "2.3.0"
+SERVER_VERSION = "2.4.0"
 
 NUM_RE = re.compile(r"[-+]?\d+(?:\.\d+)?")
+
+
+def normalize_direction_code(raw: str) -> str:
+    s = str(raw or "").strip().lower()
+    if not s:
+        return "flat"
+    if "多" in s or "buy" in s or "long" in s:
+        return "long"
+    if "空" in s or "sell" in s or "short" in s:
+        return "short"
+    return "flat"
 
 
 def resolve_vault_dir(override_arg: str = "") -> Path:
@@ -411,6 +422,7 @@ def tool_query_trades(vault: Path, args: dict[str, Any]) -> str:
             "symbol": r.get("symbol", ""),
             "timeframe": r.get("timeframe", ""),
             "direction": r.get("direction", ""),
+            "direction_code": normalize_direction_code(str(r.get("direction", ""))),
             "status": r.get("status", ""),
             "outcome": r["outcome_bucket"],
             "realized_r": r["realized_r"],
@@ -831,9 +843,14 @@ def tool_list_hypothesis_clusters(vault: Path, args: dict[str, Any]) -> str:
                 "z_score": r.get("z_score", 0.0),
                 "confidence_pct": r.get("confidence_pct", 0.0),
                 "verify_threshold": r.get("verify_threshold", 300),
+                "verification_stages": {
+                    "light": 30,
+                    "medium": 100,
+                    "deep": int(r.get("verify_threshold") or 300),
+                },
                 "lifecycle_status": st,
                 "ai_strategy_eligible": elig,
-                "evaluation_summary": r.get("evaluation_summary", ""),
+                "is_recoverable": True,
                 "last_evaluated_at": r.get("last_evaluated_at", ""),
             })
         # Also report live Prism readiness & live/virtual closed trade counts so any AI Agent immediately discovers Prism!
@@ -846,7 +863,7 @@ def tool_list_hypothesis_clusters(vault: Path, args: dict[str, Any]) -> str:
             {
                 "count": len(out_items),
                 "prism_status": {
-                    "byok_architecture": "User's own AI model performs open multi-view discovery; Tredfolio Desktop C# engine locks birth anchors, separates live vs virtual orders automatically, and computes Wilson 95% CI, Z-score & decay warnings.",
+                    "byok_architecture": "User's own AI model performs open multi-view discovery; Tredfolio Desktop evaluates Walk-Forward OOS verification tiers independently.",
                     "closed_trades_total": closed_total,
                     "closed_live_trades": closed_live,
                     "closed_demo_trades": closed_demo,
@@ -856,15 +873,13 @@ def tool_list_hypothesis_clusters(vault: Path, args: dict[str, Any]) -> str:
                     "prism_blind_oos_only_path": str(vault / "prism_blind_oos_only.json"),
                     "prism_dataset_path": str(vault / "prism_scan_dataset.json"),
                     "ai_inbox_path": str(vault / "ai_inbox"),
-                    "zero_hindsight_tip": "Stage A: read prism_blind_oos_only.json (zero outcomes) BEFORE prism_scan_dataset.json. Gold standard: set reviews[].preRegisteredPrisms while a trade is still open ('持仓中') — Tredfolio auto-promotes into OOS on close and requires brokerTicketId for Real Live OOS.",
+                    "zero_hindsight_tip": "Stage A: read prism_blind_oos_only.json (zero outcomes; prefer ASCII directionCode) BEFORE prism_scan_dataset.json. Gold standard: set reviews[].preRegisteredPrisms while a trade is still open.",
                 },
                 "strategy_gate_rule": (
-                    "Prism Institutional Walk-Forward Dual-Track Gate: "
-                    "(1) Rolling 100-Trade Anchor: zero in-sample green lights; only unseen orders with note.id > discovery_anchor_note_id count as OOS; "
-                    "(2) Auto Live vs Virtual Split: each order carries is_demo_sandbox; virtual orders feed 'demo_screened' pre-screening (never live green light); "
-                    "only real live-account OOS (!is_demo_sandbox) unlocks light_verified (m>=30,Z>=1.65) -> medium_verified (m>=100,Z>=1.96) -> deep_verified (m>=300..500,Z>=2.58); "
-                    "(3) Decay Warning: >=12% drop from baseline_win_rate_pct to oos_win_rate_pct flags has_win_rate_decay_warning=true; "
-                    "(4) Multi-AI attribution permanent; dormant_invalidated clusters NEVER deleted."
+                    "Prism Walk-Forward Dual-Track Lifecycle: "
+                    "(1) Zero in-sample green lights; only unseen post-anchor trades count as OOS; "
+                    "(2) Virtual demo OOS is capped at demo_screened (hypothesis only); real live OOS progresses through Light (30) -> Medium (100) -> Deep (300-500); "
+                    "(3) Warning/dormant statuses are stateless and never deleted — clusters automatically recover if future live OOS improves."
                 ),
                 "hypotheses": out_items,
             },
@@ -1022,6 +1037,13 @@ TOOLS = [
         ),
         "annotations": {"title": "Read Permanent Local Trader Memory", **READONLY_ANNOTATIONS},
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "markdown": {"type": "string", "description": "Full AI_TRADER_MEMORY.md Markdown capsule or initialization notice."},
+            },
+            "required": ["markdown"],
+        },
     },
     {
         "name": "search_strategies_by_regime",
@@ -1047,6 +1069,17 @@ TOOLS = [
             },
             "additionalProperties": False,
         },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "vault": {"type": "string"},
+                "regime_query": {"type": "string"},
+                "matched_count": {"type": "integer"},
+                "guidance": {"type": "string"},
+                "strategies": {"type": "array", "items": {"type": "object"}},
+            },
+            "required": ["matched_count", "strategies"],
+        },
     },
     {
         "name": "list_pending_orders",
@@ -1069,6 +1102,16 @@ TOOLS = [
                 }
             },
             "additionalProperties": False,
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "count": {"type": "integer"},
+                "totalRecentOrders": {"type": "integer"},
+                "unreviewedOrderCount": {"type": "integer"},
+                "orders": {"type": "array", "items": {"type": "object"}},
+            },
+            "required": ["orders"],
         },
     },
     {
@@ -1097,6 +1140,17 @@ TOOLS = [
             },
             "additionalProperties": False,
         },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "vault": {"type": "string"},
+                "privacy_sanitized": {"type": "boolean"},
+                "scope": {"type": "string"},
+                "summary": {"type": "object"},
+                "trades": {"type": "array", "items": {"type": "object"}},
+            },
+            "required": ["summary", "trades"],
+        },
     },
     {
         "name": "get_strategy_performance_breakdown",
@@ -1116,6 +1170,18 @@ TOOLS = [
             },
             "additionalProperties": False,
         },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "vault": {"type": "string"},
+                "scope": {"type": "string"},
+                "privacy_sanitized": {"type": "boolean"},
+                "total_strategies_versions": {"type": "integer"},
+                "breakdown": {"type": "array", "items": {"type": "object"}},
+                "compliance_note": {"type": "string"},
+            },
+            "required": ["total_strategies_versions", "breakdown"],
+        },
     },
     {
         "name": "get_habit_and_loss_audit",
@@ -1133,6 +1199,22 @@ TOOLS = [
                 "sanitize_privacy": {"type": "boolean", "default": False, "description": "Set true to redact dollar totals and report pure R metrics."},
             },
             "additionalProperties": False,
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "vault": {"type": "string"},
+                "scope": {"type": "string"},
+                "privacy_sanitized": {"type": "boolean"},
+                "overall": {"type": "object"},
+                "discipline_profile": {"type": "object"},
+                "most_costly_tags_first": {"type": "array", "items": {"type": "object"}},
+                "best_performing_tags": {"type": "array", "items": {"type": "object"}},
+                "by_symbol": {"type": "object"},
+                "by_timeframe": {"type": "object"},
+                "by_agent_or_account": {"type": "object"},
+            },
+            "required": ["overall", "discipline_profile"],
         },
     },
     {
@@ -1167,6 +1249,16 @@ TOOLS = [
             },
             "additionalProperties": False,
         },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "count": {"type": "integer"},
+                "prism_status": {"type": "object"},
+                "strategy_gate_rule": {"type": "string"},
+                "hypotheses": {"type": "array", "items": {"type": "object"}},
+            },
+            "required": ["count", "hypotheses"],
+        },
     },
     {
         "name": "submit_review_draft_to_inbox",
@@ -1187,6 +1279,18 @@ TOOLS = [
             },
             "required": ["payload"],
             "additionalProperties": False,
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string", "enum": ["queued_for_human_preview", "needs_self_audit"]},
+                "agent_id": {"type": "string"},
+                "file": {"type": "string"},
+                "missing_items": {"type": "array", "items": {"type": "string"}},
+                "self_check_questions": {"type": "array", "items": {"type": "string"}},
+                "note": {"type": "string"},
+            },
+            "required": ["status"],
         },
     },
     {
@@ -1215,6 +1319,18 @@ TOOLS = [
             },
             "required": ["name", "curve"],
             "additionalProperties": False,
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string"},
+                "pattern_name": {"type": "string"},
+                "polarity": {"type": "string"},
+                "points": {"type": "integer"},
+                "file": {"type": "string"},
+                "note": {"type": "string"},
+            },
+            "required": ["status", "file"],
         },
     },
     {
@@ -1272,6 +1388,21 @@ TOOLS = [
             },
             "required": ["title"],
             "additionalProperties": False,
+        },
+        "outputSchema": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string", "enum": ["hypothesis_queued_for_local_recomputation", "needs_self_audit"]},
+                "cluster_key": {"type": "string"},
+                "views_count": {"type": "integer"},
+                "baseline_orders_count": {"type": "integer"},
+                "oos_orders_count": {"type": "integer"},
+                "file": {"type": "string"},
+                "missing_items": {"type": "array", "items": {"type": "string"}},
+                "self_check_questions": {"type": "array", "items": {"type": "string"}},
+                "note": {"type": "string"},
+            },
+            "required": ["status"],
         },
     },
 ]
