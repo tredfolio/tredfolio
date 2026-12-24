@@ -5,7 +5,7 @@
 //+------------------------------------------------------------------+
 #property copyright "Tredfolio"
 #property link      "https://tredfolio.com"
-#property version   "1.33"
+#property version   "1.34"
 #property strict
 #property description "Tredfolio 官方只读订单、实时报价与标准 K 线桥接插件 (MT4 版)"
 #property description "安全承诺：绝对只读、零 DLL、零 WebRequest、零下单函数。"
@@ -635,6 +635,23 @@ bool WriteUtf8Chunk(const int handle, const string text)
 //+------------------------------------------------------------------+
 //| 构造单笔订单 JSON 对象字符串                                       |
 //+------------------------------------------------------------------+
+string GetChartTimeframeCode()
+{
+   switch(Period())
+   {
+      case PERIOD_M1:  return "M1";
+      case PERIOD_M5:  return "M5";
+      case PERIOD_M15: return "M15";
+      case PERIOD_M30: return "M30";
+      case PERIOD_H1:  return "H1";
+      case PERIOD_H4:  return "H4";
+      case PERIOD_D1:  return "D1";
+      case PERIOD_W1:  return "W1";
+      case PERIOD_MN1: return "MN1";
+      default:         return "M" + IntegerToString(Period());
+   }
+}
+
 string BuildOrderJsonItem(const long ticket,
                           const string sym,
                           const string broker,
@@ -674,7 +691,8 @@ string BuildOrderJsonItem(const long ticket,
       }
    }
 
-   string direction = isBuy ? "做多" : "做空";
+   string direction = isBuy ? "BUY" : "SELL";
+   string chartTf   = GetChartTimeframeCode();
    string execMode  = (magic == 0) ? "manual" : "ea";
    string statusStr = isClosed ? "closed" : "open";
    string slStr     = (sl > 0.0 && MathIsValidNumber(sl)) ? SafeDoubleStr(sl, digits) : "0";
@@ -687,6 +705,7 @@ string BuildOrderJsonItem(const long ticket,
    json += "      \"broker\": \"" + JsonEscape(broker) + "\",\n";
    json += "      \"account\": \"" + IntegerToString(AccountNumber()) + "\",\n";
    json += "      \"platform\": \"" + BRIDGE_PLATFORM + "\",\n";
+   json += "      \"timeframe\": \"" + chartTf + "\",\n";
    json += "      \"status\": \"" + statusStr + "\",\n";
    json += "      \"direction\": \"" + direction + "\",\n";
    json += "      \"lots\": " + FormatLotsStr(lots) + ",\n";
@@ -733,6 +752,7 @@ bool SyncOrdersToJson(const bool isManualTrigger)
    string header = "{\n";
    header += "  \"protocol\": \"" + BRIDGE_PROTOCOL + "\",\n";
    header += "  \"platform\": \"" + BRIDGE_PLATFORM + "\",\n";
+   header += "  \"chartTimeframe\": \"" + GetChartTimeframeCode() + "\",\n";
    header += "  \"broker\": \"" + JsonEscape(broker) + "\",\n";
    header += "  \"account\": \"" + JsonEscape(account) + "\",\n";
    header += "  \"accountInfo\": {\n";
