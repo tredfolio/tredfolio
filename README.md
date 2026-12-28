@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://tredfolio.com"><img src="https://img.shields.io/badge/Official%20Website-tredfolio.com-D8B57C?style=for-the-badge" alt="Official Website" /></a>
-  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.6.5-1E40AF?style=for-the-badge" alt="Latest Release v1.6.5" /></a>
+  <a href="https://tredfolio.com/download.html"><img src="https://img.shields.io/badge/Latest%20Release-v1.6.6-1E40AF?style=for-the-badge" alt="Latest Release v1.6.6" /></a>
   <a href="https://tredfolio.com/manuals.html"><img src="https://img.shields.io/badge/User%20Guides-15%20Languages%20PDF-059669?style=for-the-badge" alt="15-Language User Guides" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0F172A?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Storage-100%25%20Local%20SQLite-10B981?style=for-the-badge" alt="100% Local SQLite" />
@@ -20,7 +20,7 @@
 
 <p align="center">
   <strong>Core Free Forever ($0) &nbsp;·&nbsp; Lifetime Pro $9.9 One-Time (5-Day Free Trial · No Monthly Fees) &nbsp;·&nbsp; 100% Local SQLite &nbsp;·&nbsp; Open-Source Read-Only Bridges</strong><br/>
-  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.5)</strong></a> &nbsp;·&nbsp;
+  <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.6)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
@@ -64,14 +64,16 @@ Tredfolio is market-agnostic and built for global discretionary, prop-firm, and 
 
 | Capability | What It Does |
 | :--- | :--- |
-| **💎 Prism Plan Walk-Forward Engine (`v1.6.5` Pro)** | Unlocks at 100 closed trades (cross-strategy): your own AI discovers unlimited N-dimensional profit or avoidance clusters while Tredfolio locks birth watermarks, strictly separates Virtual Demo pre-screening from broker-receipt Real Live blind tests (`30 / 100 / 300`), and flags expectancy risks & win-rate decay automatically. |
-| **🛡️ Tamper-Proof Black Box & 6-Point AI Self-Audit (`v1.6.5`)** | Append-only trade reviews, immutable discipline flags, closed-trade cross-version lock, cryptographic integrity seals, open-trade zero-hindsight `preRegisteredPrisms`, physically isolated blind-OOS export, and mandatory 6-point AI pre-commit self-audit. |
-| **⚡ 18ms Visual Similarity % Radar + ≥95% Alert Group (`v1.6.5`)** | Scans live MT4/MT5 K-lines, bipolar green/red custom pattern slices, or `Ctrl+Shift+S` screenshots against up to 50,000 real bars — elevating **≥95% lookalike traps** into a dedicated priority warning block before entry. |
-| **🚀 High-Frequency Async Engine & Zero-Resurrection Delete (`v1.6.5`)** | Stress-tested with 500+ EA fills in 48 hours: off-UI-thread background broker sync, single-transaction millisecond batch deletes (`dismissed_tickets` prevents deleted trades/date folders from ever re-importing), and smart chart-storm protection on bulk historical imports. |
+| **🔥 Obsidian v2 Multi-Strategy Heatmap Wall (`v1.6.6` Pro Home)** | Wall Street-grade golden-ratio cascade wall ranking every human & AI strategy by its best-performing version (with sample base `N`), pure 3-color signal radar (**Blue** Healthy Profit / **Yellow** Early Win-Rate Decay Warning / **Red** Loss), direct MT4/MT5 **Live Quote Wall** with custom watchlist, and 1-click studio privacy toggle (`$` / `R` / `***`). |
+| **📅 P&L Calendar & 6-Axis Edge Radar (`v1.6.6` Free)** | Switch seamlessly between **All Strategies Combined** or any **individual strategy** to inspect monthly daily/weekly P&L heatmap cells, gradient equity curves, and a 6-axis trader capability radar (Win%, PF, Avg R, Discipline, Review, Strategy). |
+| **💎 Prism Plan Walk-Forward Engine (`v1.6.6` Pro)** | Unlocks at 100 closed trades (cross-strategy): your own AI discovers unlimited N-dimensional profit or avoidance clusters while Tredfolio locks birth watermarks, strictly separates Virtual Demo pre-screening from broker-receipt Real Live blind tests (`30 / 100 / 300`), and flags expectancy risks & win-rate decay automatically. |
+| **🛡️ Tamper-Proof Black Box & 6-Point AI Self-Audit (`v1.6.6`)** | Append-only trade reviews, immutable discipline flags, closed-trade cross-version lock, cryptographic integrity seals, open-trade zero-hindsight `preRegisteredPrisms`, physically isolated blind-OOS export, and mandatory 6-point AI pre-commit self-audit. |
+| **⚡ 18ms Visual Similarity % Radar + ≥95% Alert Group (`v1.6.6`)** | Scans live MT4/MT5 K-lines, bipolar green/red custom pattern slices, or `Ctrl+Shift+S` screenshots against up to 50,000 real bars — elevating **≥95% lookalike traps** into a dedicated priority warning block before entry. |
+| **🚀 High-Frequency Async Engine & Zero-Resurrection Delete (`v1.6.6`)** | Stress-tested with 500+ EA fills in 48 hours: off-UI-thread background broker sync, single-transaction millisecond batch deletes (`dismissed_tickets` prevents deleted trades/date folders from ever re-importing), and smart chart-storm protection on bulk historical imports. |
 | **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Gemini, Kimi, Cursor, and local AI agents**. Open any new AI chat window and inherit your full strategy evolution (`v1.0 → v1.1`), recurring mistake profile, and broker facts in 1 second. |
-| **🌿 3-Layer Strategy Library + Strategy Directory View (`v1.6.5`)** | Browse trades by Date or directly by **Strategy Directory** (cross-version timeline, newest on top), compare frozen per-version battle stats (`v1.0 → v1.1 → v1.2`), auto-claim EA orders by MagicNumber/Comment, and upgrade rules with AI. |
+| **🌿 3-Layer Strategy Library + Strategy Directory View (`v1.6.6`)** | Browse trades by Date or directly by **Strategy Directory** (cross-version timeline, newest on top), compare frozen per-version battle stats (`v1.0 → v1.1 → v1.2`), auto-claim EA orders by MagicNumber/Comment, and upgrade rules with AI. |
 | **🔒 4 Open-Source Read-Only Broker Bridges (`MT4/MT5 v1.34` · `cTrader/NT8 v1.2`)** | Full auditable MIT bridges for **MT4, MT5, cTrader, and NinjaTrader 8** (pure ASCII `BUY/SELL`, `isDemo`, and `timeframe` metadata; standalone `.ex4` / `.mq5` packs for multi-terminal PCs), plus plugin-free CSV import for **TradingView, Tradovate, IBKR, Binance/OKX/Bybit & China A-shares**. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
-| **🌍 15 Global Languages + 14-Page Official PDF Guides (`v1.6.5`)** | Full native desktop UI (2,788 keys · 0 leaks) & 14-page A4 PDF User Guides across 15 languages — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
+| **🌍 15 Global Languages + 14-Page Official PDF Guides (`v1.6.6`)** | Full native desktop UI (2,916 keys · 0 leaks · instant auto-save) & 14-page A4 PDF User Guides across 15 languages — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
 
 ---
 
@@ -136,10 +138,10 @@ We follow an **Open-Bridge & Open-Protocol** transparency model:
 
 ## Quick Start (Windows 10 / 11)
 
-1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.6.5.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — all 15 language PDF guides are available at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
+1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.6.6.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — all 15 language PDF guides are available at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
 2. *(Optional Security Check)* Verify the file hash in PowerShell against `SHA256SUMS.txt`:
    ```powershell
-   Get-FileHash .\Tredfolio_Setup_Bundle_v1.6.5.zip -Algorithm SHA256
+   Get-FileHash .\Tredfolio_Setup_Bundle_v1.6.6.zip -Algorithm SHA256
    ```
 3. Extract the ZIP and double-click **`Tredfolio.exe`** directly (or **`Install_Tredfolio.cmd`**).
 4. *(Optional Broker Sync)* Inside Tredfolio, click **＋ New Note → Order Sync & Grouping → Install Bridge** (or inspect & compile any of the 4 open-source bridges in [`bridges/`](bridges/README.md) yourself).
