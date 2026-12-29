@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/tredfolio_github_banner.png" alt="Tredfolio — Local-First Trading Journal, 18ms Visual K-Line Radar & Cross-AI Permanent Memory" width="100%" />
+  <img src="assets/tredfolio_github_banner.png" alt="Tredfolio — Personal Institutional Risk & Strategy Defense Desk (100% Local SQLite)" width="100%" />
 </p>
 
 <p align="center">
@@ -8,159 +8,132 @@
   <a href="https://tredfolio.com/manuals.html"><img src="https://img.shields.io/badge/User%20Guides-15%20Languages%20PDF-059669?style=for-the-badge" alt="15-Language User Guides" /></a>
   <img src="https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0F172A?style=for-the-badge" alt="Windows 10/11" />
   <img src="https://img.shields.io/badge/Storage-100%25%20Local%20SQLite-10B981?style=for-the-badge" alt="100% Local SQLite" />
-  <img src="https://img.shields.io/badge/Languages-15%20Global%20UI-6366F1?style=for-the-badge" alt="15 Languages" />
+  <img src="https://img.shields.io/badge/MCP%20Server-v2.4.0%20MIT-6366F1?style=for-the-badge" alt="MIT MCP Server v2.4.0" />
 </p>
 
 <h1 align="center">We don't make you money. We help you keep it.</h1>
 
 <h3 align="center">
-  Built around one mission: <strong>cutting the avoidable losses that wipe out real traders.</strong><br/>
-  100% local-first Windows trading black box, AI memory engine &amp; blind-test referee for human traders, EA builders &amp; AI workflows.
+  <strong>Institutional-Grade Strategy Defense Desk — Built for Solo, Prop-Firm &amp; AI Traders.</strong><br/>
+  Live OOS Vault · Alpha Decay Monitor · Traffic-Light Risk Heatmap · Open-Source MIT MCP v2.4 (10 Tools)<br/>
+  100% Local SQLite on Windows — Zero Cloud Leaks, Zero $468/yr SaaS Subscriptions.
 </h3>
 
 <p align="center">
-  <strong>Core Free Forever ($0) &nbsp;·&nbsp; Lifetime Pro $9.9 One-Time (5-Day Free Trial · No Monthly Fees) &nbsp;·&nbsp; 100% Local SQLite &nbsp;·&nbsp; Open-Source Read-Only Bridges</strong><br/>
+  <strong>Core Free Forever ($0) &nbsp;·&nbsp; Lifetime Pro $9.9 One-Time (5-Day Free Trial · All Updates Free) &nbsp;·&nbsp; Open-Source Read-Only Bridges</strong><br/>
   <a href="https://tredfolio.com/download.html"><strong>⬇ Download Windows App (v1.6.6)</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/agents.html"><strong>🤖 For AI Agents &amp; MCP</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/markets.html"><strong>🌍 Global Markets</strong></a> &nbsp;·&nbsp;
   <a href="https://tredfolio.com/compare.html"><strong>⚖ Comparison &amp; FAQ</strong></a> &nbsp;·&nbsp;
   <a href="mcp/README.md"><strong>🔌 Local MCP Server</strong></a> &nbsp;·&nbsp;
-  <a href="bridges/README.md"><strong>🔍 Audit 4 Open-Source Bridges</strong></a>
+  <a href="bridges/mt4/Tredfolio_OrderBridge.mq4"><strong>🔍 Audit MT4 Bridge</strong></a>
 </p>
 
 ---
 
-## How Tredfolio Cuts Your Losses (In Plain English)
+## Why Solo & AI Traders Need an Institutional Defense Desk
 
-Most traders don't lose because they lack another magic indicator.  
-They bleed capital by **repeating the exact same losing setups**, **breaking rules under pressure**, **mistaking a lucky week for a real edge**, and **forgetting past lessons the moment a new candle prints**.
+Wall Street quant funds and proprietary trading desks treat every strategy like a **melting ice cube**. They spend millions maintaining dedicated internal risk systems built on four defensive pillars.
 
-**Tredfolio does not sell signals or promise profits — it exists to stop you from giving your profits back:**
+Meanwhile, solo traders, prop-firm candidates, and AI strategy builders usually rely on **a single-trade stop-loss and hope** — or pay **$348–$588/year** to upload private trade histories to cloud journals that only show pretty charts *after* an account blows up.
 
-- **🛑 Catch Old Losing Traps *Before* You Click Buy/Sell** — Matches your live chart against your own historical trades in **18ms** and warns you *before entry* when you're walking into a pattern that has already cost you money.
-- **🧠 Eliminate Human & AI Amnesia (Zero Sugarcoating)** — Auto-records your real broker fills read-only (zero passwords, zero cloud upload) and gives ChatGPT / Claude / DeepSeek permanent local memory via open-source **MIT MCP (`v2.4.0`)**. Your AI immediately remembers your rules, emotional leaks, and true strategy win rates — and can never alter your real PnL.
-- **🧪 Stop Overfitting Yesterday's Luck** — Before you bet real money on a new idea or AI-found pattern, **Prism Plan (Pro)** forces rolling 100-trade blind out-of-sample tests so lucky coincidences get filtered out *before* they drain your live account.
-- **💰 Keep Your Edge Private & Kill $30–$50/Month SaaS Taxes** — Everything runs 100% locally on your Windows PC (`SQLite`) with auditable, open-source read-only bridges for **MT4 / MT5 / cTrader / NinjaTrader 8** (+ CSV for TradingView, IBKR, Crypto & A-shares). **Core is free forever; Lifetime Pro is $9.9 once.**
+**Tredfolio brings the core defensive architecture of an institutional risk desk to your local PC for $9.9 once:**
 
----
-
-## Global Markets, Asset Classes & Trading Workflows
-
-Tredfolio is market-agnostic and built for global discretionary, prop-firm, and systematic traders (see full guide in [`docs/MARKETS_AND_WORKFLOWS.md`](docs/MARKETS_AND_WORKFLOWS.md) and [tredfolio.com/markets.html](https://tredfolio.com/markets.html)):
-
-| Market / Segment | Supported Instruments & Platforms | How Tredfolio Helps |
+| Institutional Risk Desk Pillar | What Wall Street Funds Build Internally | How Tredfolio v1.6.6 Delivers It Locally |
 | :--- | :--- | :--- |
-| **Forex (FX)** | `EURUSD`, `GBPUSD`, `USDJPY`, `GBPJPY`, `AUDUSD` · **MT4, MT5, cTrader, TradingView** | Open-source read-only order sync + zero-leak entry-time K-line rewind + 18ms live multi-TF (`M15 + H1`) similarity matching before London / NY entries. |
-| **Gold & Commodities** | **`XAUUSD` (Gold)**, `XAGUSD` (Silver), `USOIL` / `WTI` / `CL` (Crude Oil) | Instantly flags past Gold fakeout / FOMO chasing losses alongside disciplined retest wins right before you click Buy or Sell. |
-| **Indices & Futures** | **`NAS100` / `NQ`**, **`SPX500` / `ES`**, **`US30` / `YM`**, `DAX` · **MT4/MT5, NinjaTrader 8, TradingView** | Batch **Order Sync & Grouping** merges scaled contracts & partial exits; versioned strategy stats track true R-multiple expectancy. |
-| **Crypto & Perpetuals** | **`BTC`**, **`ETH`**, major spot & perpetuals · **TradingView & Exchange Charts** | Zero risky exchange API keys: press `Ctrl+Shift+S` to snip live multi-TF charts, filter by EMA/RSI & Support/Resistance, and visually match locally. |
-| **US Equities & Options** | US day trading, swing equities & options · **CSV / Manual Logging & Chart Snipping** | Archive pre-entry decision charts + post-exit verification charts and run weekly AI coaching sessions. |
-| **Funded & Prop Firms** | **Funded Evaluations & Proprietary Trading Desks** | Zero broker passwords, zero external DLLs, zero `OrderSend` calls; pre-trade loss warnings help prevent daily drawdown violations & revenge trading. |
-| **Styles & Methods** | **Price Action, SMC / ICT (FVG, OB, BOS/CHoCH, Liquidity Sweeps), Breakout & Retest, Scalping, Swing, EA Baskets** | Objective Support/Resistance auto-detection, frozen per-version win rates (`v1.0 → v1.1`), and multi-order EA basket grouping. |
+| **1. Live OOS Vault** | Read-only out-of-sample ledger that prevents researchers or models from silently data-snooping or altering past fills. | **14-field HMAC Black-Box seals** + external DPAPI deletion ledger + physically isolated `prism_blind_oos_only.json` + strict Live vs. Virtual separation. |
+| **2. Alpha Decay Monitor** | Tracks rolling win-rate, expectancy drift, and statistical significance to raise yellow flags *before* a strategy collapses. | **Prism Plan** rolling walk-forward blind tests (`30 / 100 / 300`), Wilson 95% CI, Z-score gating &amp; automatic `≥12%` win-rate decay alerts. |
+| **3. Traffic-Light Risk Heatmap** | Risk officers scan dozens of strategies at once: Blue/Green healthy → Yellow decay alert → Red drawdown danger. | **Obsidian v2 Multi-Strategy Heatmap Wall** (Blue / Yellow Decay Alert / Red Loss) + Live MT4/MT5 Quote Wall + P&amp;L Calendar &amp; 6-Axis Edge Radar. |
+| **4. Behavioral &amp; Session Risk Desk** | Pinpoints time-of-day bleed leaks, low-liquidity traps, and recurring emotional tilt patterns before capital erodes. | **Multi-dimensional session/direction blind audits** + **18ms Visual History Match** surfacing `≥95%` lookalike traps *before* clicking Buy/Sell. |
+
+*(Transparency note: Institutions run heavy server clusters for millisecond execution and automated margin liquidation. Solo traders don't need that — Tredfolio focuses 100% on the read-only statistical defense brain, keeping zero execution permissions and zero custody risk.)*
 
 ---
 
-## Core Capabilities
+## Real Empirical Stress-Test Results (Independent AI Audits)
 
-| Capability | What It Does |
-| :--- | :--- |
-| **🔥 Obsidian v2 Multi-Strategy Heatmap Wall (`v1.6.6` Pro Home)** | Wall Street-grade golden-ratio cascade wall ranking every human & AI strategy by its best-performing version (with sample base `N`), pure 3-color signal radar (**Blue** Healthy Profit / **Yellow** Early Win-Rate Decay Warning / **Red** Loss), direct MT4/MT5 **Live Quote Wall** with custom watchlist, and 1-click studio privacy toggle (`$` / `R` / `***`). |
-| **📅 P&L Calendar & 6-Axis Edge Radar (`v1.6.6` Free)** | Switch seamlessly between **All Strategies Combined** or any **individual strategy** to inspect monthly daily/weekly P&L heatmap cells, gradient equity curves, and a 6-axis trader capability radar (Win%, PF, Avg R, Discipline, Review, Strategy). |
-| **💎 Prism Plan Walk-Forward Engine (`v1.6.6` Pro)** | Unlocks at 100 closed trades (cross-strategy): your own AI discovers unlimited N-dimensional profit or avoidance clusters while Tredfolio locks birth watermarks, strictly separates Virtual Demo pre-screening from broker-receipt Real Live blind tests (`30 / 100 / 300`), and flags expectancy risks & win-rate decay automatically. |
-| **🛡️ Tamper-Proof Black Box & 6-Point AI Self-Audit (`v1.6.6`)** | Append-only trade reviews, immutable discipline flags, closed-trade cross-version lock, cryptographic integrity seals, open-trade zero-hindsight `preRegisteredPrisms`, physically isolated blind-OOS export, and mandatory 6-point AI pre-commit self-audit. |
-| **⚡ 18ms Visual Similarity % Radar + ≥95% Alert Group (`v1.6.6`)** | Scans live MT4/MT5 K-lines, bipolar green/red custom pattern slices, or `Ctrl+Shift+S` screenshots against up to 50,000 real bars — elevating **≥95% lookalike traps** into a dedicated priority warning block before entry. |
-| **🚀 High-Frequency Async Engine & Zero-Resurrection Delete (`v1.6.6`)** | Stress-tested with 500+ EA fills in 48 hours: off-UI-thread background broker sync, single-transaction millisecond batch deletes (`dismissed_tickets` prevents deleted trades/date folders from ever re-importing), and smart chart-storm protection on bulk historical imports. |
-| **🧠 Cross-AI Permanent Memory (`AI_TRADER_MEMORY.md`)** | Portable local Project Memory cartridge across **ChatGPT, Claude, DeepSeek, Gemini, Kimi, Cursor, and local AI agents**. Open any new AI chat window and inherit your full strategy evolution (`v1.0 → v1.1`), recurring mistake profile, and broker facts in 1 second. |
-| **🌿 3-Layer Strategy Library + Strategy Directory View (`v1.6.6`)** | Browse trades by Date or directly by **Strategy Directory** (cross-version timeline, newest on top), compare frozen per-version battle stats (`v1.0 → v1.1 → v1.2`), auto-claim EA orders by MagicNumber/Comment, and upgrade rules with AI. |
-| **🔒 4 Open-Source Read-Only Broker Bridges (`MT4/MT5 v1.34` · `cTrader/NT8 v1.2`)** | Full auditable MIT bridges for **MT4, MT5, cTrader, and NinjaTrader 8** (pure ASCII `BUY/SELL`, `isDemo`, and `timeframe` metadata; standalone `.ex4` / `.mq5` packs for multi-terminal PCs), plus plugin-free CSV import for **TradingView, Tradovate, IBKR, Binance/OKX/Bybit & China A-shares**. **Zero `OrderSend()`, zero trade execution APIs, zero password collection.** |
-| **🌍 15 Global Languages + 14-Page Official PDF Guides (`v1.6.6`)** | Full native desktop UI (2,916 keys · 0 leaks · instant auto-save) & 14-page A4 PDF User Guides across 15 languages — see [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html). |
+To verify Tredfolio is a real diagnostic defense engine rather than decoration, we ran brutal blind stress tests instructing two independent AI setups to trade aggressively without building a winning strategy first:
+
+- **Antigravity 4-Agent Stress-Test (129 Closed Trades)**:
+  - **-82.2% bleed speed reduction** after activating Tredfolio's diagnostic loop (average loss per trade dropped from **-$18.15** to **-$3.23**, saving **~$1,100–$1,500+** in simulated losses).
+  - Prism Plan #5 isolated a single low-liquidity short session (`US Close + Asian Rollover`) accounting for **107% of total net losses** (`-$1,005.54` vs. `-$938.83` net across all 4 accounts — meaning everything else combined was net positive `+$66.71`).
+- **DeepSeek 6-Round Blind Audit (7 AI-Proposed Rules)**:
+  - Caught **7 out of 7** in-sample "winning" patterns as out-of-sample failures (`decay=True`) before real money deployment, preventing an estimated **$500–$1,500** in avoidable losses.
+
+*(Note: Stress tests were run on demo accounts strictly to measure diagnostic bleed control, not as profit guarantees.)*
 
 ---
 
-## Built for AI Agents & Autonomous Trading Research (`MCP` + Regime-Indexed Strategy Reuse)
+## Built for AI Agents & Autonomous Research (`MIT MCP v2.4.0` · 10 Tools)
 
-When an AI assistant or autonomous research agent (ChatGPT, Claude, DeepSeek, Gemini, Cursor, or custom LLM agents) assists a trader, four engineering bottlenecks degrade workflow efficiency:
+Connect **Claude Desktop, Cursor, DeepSeek, Windsurf, OpenClaw, or custom LLM agents** directly to your local read-only SQLite black box (`notes.db?mode=ro`) with zero cloud upload:
 
-1. **Market Regime Rotation & Zero-Rework Strategy Reuse**: A strategy that stops working when volatility shifts is rarely obsolete—the **market regime** rotated. Tredfolio archives every strategy version (`v1.0 → v1.1 → v1.2`) alongside **Market Regime Tags** (`marketRegime`), regime definitions, frozen historical win rates/R-multiples, and visual K-line geometry. When an AI detects a returning market cycle, it retrieves the proven regime-matched baseline via `search_strategies_by_regime` and iterates directly on top of it—saving tokens, compute, and research time instead of reinventing from scratch.
-2. **Zero Cross-Session Amnesia (`AI_TRADER_MEMORY.md`)**: Every new AI chat or agent run inherits full strategy evolution, regime notes, and recurring mistake profiles in one local read.
-3. **Immutable Read-Only Broker Ground Truth**: MIT open-source bridges (`0 OrderSend`, `0 DLLs`, `0 passwords`) lock real fills and PnL read-only, preventing AI PnL hallucination and eliminating execution risk.
-4. **Plug-and-Play Local MCP Server v2.4.0 & CLI (`mcp/tredfolio_mcp_server.py`)**: Zero-dependency MIT Python MCP server reading local `notes.db?mode=ro` strictly read-only, exposing **10 tools** (`get_trader_memory`, `search_strategies_by_regime`, `list_pending_orders`, `query_trades` with `sanitize_privacy=true` & `scope=live|demo|all`, `get_strategy_performance_breakdown` with 70/30 In-Sample vs Out-of-Sample split, `get_habit_and_loss_audit`, `list_hypothesis_clusters`, `submit_review_draft_to_inbox`, `submit_pattern_draft_to_inbox`, and `submit_hypothesis_draft_to_inbox` with mandatory substantive `self_audit_notes` guardrails) plus standalone `--cli` JSON mode. See [`mcp/README.md`](mcp/README.md) and [tredfolio.com/agents.html](https://tredfolio.com/agents.html).
+1. **Zero Cross-Session AI Amnesia (`AI_TRADER_MEMORY.md`)**: Every new chat window inherits your full strategy evolution (`v1.0 → v1.1`), regime notes, and recurring loss profile in 1 local read.
+2. **Market Regime Rotation & Zero-Rework Strategy Reuse**: Tag strategy versions by market regime (`search_strategies_by_regime`) so AI agents retrieve proven baselines when volatility regimes return instead of reinventing from scratch.
+3. **Immutable Broker Ground Truth**: MIT open-source bridges (`0 OrderSend`, `0 DLLs`, `0 passwords`) lock broker fills read-only so AI agents can never hallucinate or sugarcoat PnL.
+4. **10 Structured MCP Tools + Standalone `--cli` JSON Mode** (`mcp/tredfolio_mcp_server.py`): `get_trader_memory`, `search_strategies_by_regime`, `list_pending_orders`, `query_trades` (with `sanitize_privacy=true` &amp; `scope=live|demo|all`), `get_strategy_performance_breakdown` (70/30 In-Sample vs. OOS split), `get_habit_and_loss_audit`, `list_hypothesis_clusters`, `submit_review_draft_to_inbox`, `submit_pattern_draft_to_inbox`, and `submit_hypothesis_draft_to_inbox` (with mandatory substantive `self_audit_notes` guardrails). See [`mcp/README.md`](mcp/README.md) and [tredfolio.com/agents.html](https://tredfolio.com/agents.html).
+
+---
+
+## Global Markets, Prop Firms & Trading Workflows
+
+Tredfolio is market-agnostic — import 100+ existing trades in 60 seconds via CSV or live read-only bridges (full guide in [`docs/MARKETS_AND_WORKFLOWS.md`](docs/MARKETS_AND_WORKFLOWS.md) &amp; [tredfolio.com/markets.html](https://tredfolio.com/markets.html)):
+
+| Market / Segment | Supported Instruments &amp; Platforms | How Tredfolio Protects Your Equity |
+| :--- | :--- | :--- |
+| **Prop Firms / Funded Accounts** | **FTMO, Topstep, Apex, FundedNext, The5ers** | Defend daily &amp; max trailing drawdown limits before blowing $150–$500 evaluation fees; zero passwords, zero execution APIs. |
+| **Forex &amp; Gold** | `XAUUSD`, `EURUSD`, `GBPUSD`, `USDJPY`, `GBPJPY` · **MT4, MT5, cTrader, TradingView** | Open-source read-only order sync + entry-time K-line rewind + 18ms live multi-TF similarity alerts before London / NY entries. |
+| **Indices &amp; Futures** | `NAS100 / NQ`, `SPX500 / ES`, `US30 / YM`, `DAX` · **MT4/MT5, NinjaTrader 8, TradingView** | Multi-order grouping merges scaled contracts &amp; partial exits; versioned strategy trees freeze true per-version expectancy. |
+| **Crypto &amp; Equities** | `BTC`, `ETH`, Perps, US Equities, China A-Shares | Zero exchange API keys required: 1-click CSV import or `Ctrl+Shift+S` local chart matching with S/R &amp; EMA/RSI filters. |
 
 ---
 
 ## What Is Open-Source in This Repository?
 
-We follow an **Open-Bridge & Open-Protocol** transparency model:
+We follow an **Open-Bridge &amp; Open-Protocol** transparency architecture:
 
-- ✅ **4 Auditable Read-Only Broker Bridges** *(MIT Licensed)* — Inspect every line and compile them yourself (see [`bridges/README.md`](bridges/README.md)):
-  - [`bridges/mt4/Tredfolio_OrderBridge.mq4`](bridges/mt4/Tredfolio_OrderBridge.mq4) (`v1.34`) — MetaTrader 4 read-only order, quote & OHLC bar exporter
-  - [`bridges/mt5/Tredfolio_OrderBridge.mq5`](bridges/mt5/Tredfolio_OrderBridge.mq5) (`v1.34`) — MetaTrader 5 read-only order, quote & OHLC bar exporter
-  - [`bridges/ctrader/TradingNotes_cTraderBridge.cs`](bridges/ctrader/TradingNotes_cTraderBridge.cs) (`v1.2`) — cTrader read-only cBot exporter
-  - [`bridges/ninjatrader/TradingNotes_NinjaTraderBridge.cs`](bridges/ninjatrader/TradingNotes_NinjaTraderBridge.cs) (`v1.2`) — NinjaTrader 8 read-only NinjaScript exporter
-- ✅ **`mcp/tredfolio_mcp_server.py` (v2.4.0)** *(MIT Licensed)* — Zero-dependency local Model Context Protocol (MCP) server & CLI reading local `notes.db?mode=ro` strictly read-only: 10 tools covering `AI_TRADER_MEMORY.md`, 8-dim regime strategy lookup, privacy-sanitized trade queries, 70/30 In-Sample vs Out-of-Sample breakdown, habit/loss audit, Prism Plan hypothesis pool, bipolar pattern drafting, and `ai_inbox/` drafts with substantive `self_audit_notes` guardrails. See [`mcp/README.md`](mcp/README.md).
-- ✅ **`docs/AI_SYNC_PROTOCOL.md`** *(MIT Licensed)* — Full public specification of `TREDFOLIO_AI_SYNC_V2`, `AI_TRADER_MEMORY.md`, Regime-Indexed Strategy Reuse, and the `ai_inbox/` local agent drop protocol.
-- ✅ **`docs/MARKETS_AND_WORKFLOWS.md`** *(MIT Licensed)* — Market-by-market workflow reference for Forex, Gold (`XAUUSD`), Indices/Futures, Crypto, US Equities, Funded Accounts, and Price Action / SMC / EA traders.
-- 🔒 **Tredfolio Desktop Application (`Tredfolio.exe`)** *(Proprietary Commercial Software)* — Distributed as an official Windows release binary via [tredfolio.com](https://tredfolio.com/download.html) and [GitHub Releases](../../releases) with published SHA-256 checksums.
+- ✅ **`bridges/mt4/Tredfolio_OrderBridge.mq4`** *(MIT Licensed)* — Complete auditable MQL4 source for read-only order &amp; OHLC bar export (zero `OrderSend`, zero DLLs, zero network calls). See [`bridges/README.md`](bridges/README.md).
+- ✅ **`mcp/tredfolio_mcp_server.py` (v2.4.0)** *(MIT Licensed)* — Zero-dependency local MCP Server &amp; CLI reading `notes.db?mode=ro` strictly read-only with 10 structured tools. See [`mcp/README.md`](mcp/README.md).
+- ✅ **`docs/AI_SYNC_PROTOCOL.md`** *(MIT Licensed)* — Full specification of `TREDFOLIO_AI_SYNC_V2`, `AI_TRADER_MEMORY.md`, and `ai_inbox/`.
+- ✅ **`docs/MARKETS_AND_WORKFLOWS.md`** *(MIT Licensed)* — Global multi-market workflow guide.
+- 🔒 **Tredfolio Desktop Application (`Tredfolio.exe`)** *(Proprietary Commercial Software)* — Distributed via [tredfolio.com/download.html](https://tredfolio.com/download.html) and [GitHub Releases](../../releases) with published SHA-256 checksums.
 
 ---
 
-## Security & Trust Architecture
-
-| Question | Tredfolio Guarantee |
-| :--- | :--- |
-| Can Tredfolio place, modify, or close trades? | **Never.** All 4 open-source bridges contain zero execution functions (`OrderSend`, `OrderModify`, `OrderClose` do not exist). |
-| Do I ever enter my broker password or exchange API key? | **Never.** MT4/MT5/cTrader/NT8 sync strictly via local read-only file export; Crypto/TradingView matches via local screenshots & CSV. |
-| Where are my journal notes and screenshots stored? | **100% locally** in your Windows SQLite database with one-click portable `.zip` backup/restore. |
-| Can an AI hallucinate or alter my real PnL? | **Never.** Broker-synced prices, timestamps, ticket IDs, and PnL are read-only locked; mismatches are intercepted in the calibration preview. |
-
----
-
-## Transparent Pricing (No Subscription Traps)
+## Transparent Pricing ($9.9 Once vs. $348–$588/yr Cloud Subscriptions)
 
 | Tier | Price | What's Included |
 | :--- | :--- | :--- |
-| **Core Edition** | **Free Forever ($0)** | Unlimited local trade journaling, 3-layer strategy version library + AI Strategy Upgrade, open-source read-only broker sync, zero-screenshot auto K-line charts, Cross-AI Permanent Memory, analytics & CSV/HTML export + **5-day full Pro trial** on sign-up. |
-| **Lifetime Pro** | **$9.9 One-Time** | Permanent unlock of **💎 Prism Plan** walk-forward blind verification, unlimited **18ms Visual K-Line History Matching**, **🎨 Sketch Pattern Studio + 50,000-bar scanner**, **Multi-AI Demo Sandbox isolation**, **Strategy MagicNumber/Comment Auto-Claim + 5s `ai_inbox/` auto-archive**, and **AI Privacy Sanitizer** — plus all future Pro updates. Account-bound (1 active PC at a time; instant transfer; 7-day offline grace). |
-| **Enterprise / Prop-Firm Cloud Edition** | **10 / 20 / 50 Seats** | Independent Boss Console, multi-seat trader evaluation, remote cloud note sync, seat recycling with permanent candidate archiving, and one-click offline archive export. See [tredfolio.com/enterprise.html](https://tredfolio.com/enterprise.html). |
+| **Core Edition** | **Free Forever ($0)** | Unlimited local SQLite journaling, P&amp;L Calendar &amp; 6-Axis Radar, 14-field HMAC Black-Box seals, 3-layer Strategy Version Library, open-source read-only broker sync, MIT MCP v2.4 (10 tools), 15 languages + **5-day full Pro trial** on sign-up. |
+| **Lifetime Pro** | **$9.9 One-Time** | Permanent unlock of **Obsidian v2 Multi-Strategy Heatmap Wall** (Blue/Yellow/Red decay radar + Live Quote Wall), **Prism Plan** rolling 100-trade blind verification, unlimited **18ms Visual K-Line Match** (`≥95%` priority alert group), **Bipolar Sketch Pattern Studio + 50,000-bar scanner**, **Multi-AI Demo Sandbox isolation**, **EA MagicNumber Auto-Claim**, and **all future Pro updates forever** (1 active PC at a time; instant transfer; 7-day offline grace). |
+| **Enterprise / Prop-Desk Cloud** | **10 / 20 / 50 Seats** | Independent Boss Console, multi-seat trader evaluation, remote cloud note sync, seat recycling with permanent archiving. See [tredfolio.com/enterprise.html](https://tredfolio.com/enterprise.html). |
 
 ---
 
-## Frequently Asked Questions (FAQ)
+## Quick Start (60 Seconds on Windows 10 / 11)
 
-- **Is Tredfolio a free or one-time-payment alternative to $30–$50/month cloud trading journals?**
-  Yes. Core local journaling, read-only MT4/MT5 sync, strategy versioning, analytics, and Cross-AI review are **Free Forever**. Optional Lifetime Pro (18ms visual K-line radar & Prism Plan) is a **$9.9 one-time payment** with zero monthly subscriptions. See [tredfolio.com/compare.html](https://tredfolio.com/compare.html).
-- **Can I use Tredfolio to warn myself before repeating a losing XAUUSD, Forex, Futures, or Crypto setup?**
-  Yes. Before entering a trade, click once to scan live MT4/MT5 candles (or press `Ctrl+Shift+S` on TradingView or any charting app). Tredfolio ranks similar historical setups by **Similarity %** in ~18ms offline and surfaces your past P&L and review lessons immediately.
-- **How do I connect ChatGPT, Claude, DeepSeek, or Gemini to my trading journal without AI amnesia?**
-  Click once inside Tredfolio's AI Review Workspace to copy `AI_TRADER_MEMORY.md` (your strategy versions, recurring mistakes, and unreviewed trades) into any LLM, discuss your session by voice or text, and paste back once — while real broker fills stay permanently read-only.
-
----
-
-## Quick Start (Windows 10 / 11)
-
-1. Download the latest installer bundle **`Tredfolio_Setup_Bundle_v1.6.6.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — all 15 language PDF guides are available at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
-2. *(Optional Security Check)* Verify the file hash in PowerShell against `SHA256SUMS.txt`:
+1. Download **`Tredfolio_Setup_Bundle_v1.6.6.zip`** from **[tredfolio.com/download.html](https://tredfolio.com/download.html)** (or the [Releases](../../releases) tab — includes English User Guide PDF; all 15 language PDFs are at [tredfolio.com/manuals.html](https://tredfolio.com/manuals.html)).
+2. *(Optional Security Verification)* Verify the SHA-256 hash in PowerShell:
    ```powershell
    Get-FileHash .\Tredfolio_Setup_Bundle_v1.6.6.zip -Algorithm SHA256
    ```
-3. Extract the ZIP and double-click **`Tredfolio.exe`** directly (or **`Install_Tredfolio.cmd`**).
-4. *(Optional Broker Sync)* Inside Tredfolio, click **＋ New Note → Order Sync & Grouping → Install Bridge** (or inspect & compile any of the 4 open-source bridges in [`bridges/`](bridges/README.md) yourself).
-5. Open **🤖 AI Review** to build your first strategy or let your favorite AI classify & review your latest trades automatically.
+3. Unzip and double-click **`Tredfolio.exe`** (100% local SQLite — no cloud account required for Core).
+4. **Import 100+ Past Trades in 60s**: Import your existing MT4/MT5/FTMO/Topstep/TradingView/IBKR/Crypto CSV statement (or attach the open-source read-only bridge) and sign in to activate your **5-day full Pro trial** immediately.
 
-> **Note on Windows SmartScreen:** Tredfolio is built by an independent developer. If Windows SmartScreen displays a standard "Unknown Publisher" prompt on first launch, click **More info → Run anyway** after verifying the official SHA-256 hash.
+> **Windows SmartScreen Note:** Tredfolio is built by an independent developer (prior to an EV certificate). If SmartScreen shows a standard "Unknown publisher" dialog on first run, verify the official SHA-256 checksum and click **More info → Run anyway**.
 
 ---
 
 ## Resources & Support
 
 - 🌐 **Official Website**: [https://tredfolio.com](https://tredfolio.com)
-- 🤖 **For AI Agents & MCP**: [https://tredfolio.com/agents.html](https://tredfolio.com/agents.html)
-- 🌍 **Global Markets & Workflows**: [https://tredfolio.com/markets.html](https://tredfolio.com/markets.html)
-- ⚖ **Architecture Comparison & FAQ**: [https://tredfolio.com/compare.html](https://tredfolio.com/compare.html)
+- 🤖 **For AI Agents &amp; MCP**: [https://tredfolio.com/agents.html](https://tredfolio.com/agents.html)
+- 🌍 **Global Markets &amp; Workflows**: [https://tredfolio.com/markets.html](https://tredfolio.com/markets.html)
+- ⚖ **Comparison &amp; FAQ**: [https://tredfolio.com/compare.html](https://tredfolio.com/compare.html)
 - 🤖 **AI-Readable Docs**: [https://tredfolio.com/llms.txt](https://tredfolio.com/llms.txt)
-- 🐛 **Bug Reports & Feature Requests**: Open an issue in the [Issues](../../issues) tab.
+- 🐛 **Issues &amp; Feature Requests**: Open an issue in [Issues](../../issues)
 - 📧 **Direct Support**: `support@tredfolio.com`
 
 ---
 
-> *Disclaimer: Tredfolio is strictly a local personal trade journaling, visual pattern comparison, historical data review, and risk-discipline software tool. It does not provide financial advice, trade signals, brokerage services, or fund custody. Third-party platform names indicate technical compatibility only and imply no affiliation or endorsement.*
+> *Disclaimer: Tredfolio is strictly a local personal trade journaling, statistical verification, and risk-discipline software tool. It does not provide financial advice, trade signals, brokerage services, or fund custody. Third-party platform names indicate technical compatibility only and imply no affiliation or endorsement.*
