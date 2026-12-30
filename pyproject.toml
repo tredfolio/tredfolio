@@ -1,0 +1,6 @@
+[project]
+name = "tredfolio-local-mcp"
+version = "2.4.0"
+description = "Personal institutional-grade trading defense & risk desk MCP server (10 read-only local SQLite tools)."
+license = "MIT"
+requires-python = ">=3.10"
