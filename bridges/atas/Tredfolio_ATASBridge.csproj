@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- Default ATAS 8 target (.NET 8 Windows); pass -p:AtasTargetFramework=net10.0-windows for ATAS 8 .NET 10 builds -->
+    <!-- Default ATAS 8 / ATAS X target (.NET 8 Windows); pass -p:AtasTargetFramework=net10.0-windows for .NET 10 builds -->
     <AtasTargetFramework Condition="'$(AtasTargetFramework)' == ''">net8.0-windows</AtasTargetFramework>
     <TargetFramework>$(AtasTargetFramework)</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -9,9 +9,12 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>Tredfolio_ATASBridge</AssemblyName>
     <RootNamespace>Tredfolio.Bridges.ATAS</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
 
-    <!-- Auto-locate local ATAS 8 installation directory (override via -p:AtasInstallDir=...) -->
+    <!-- Auto-locate local ATAS X / ATAS 8 installation directory (override via -p:AtasInstallDir=...) -->
+    <AtasInstallDir Condition="'$(AtasInstallDir)' == '' and Exists('C:\Program Files\ATAS X\ATAS.Indicators.dll')">C:\Program Files\ATAS X</AtasInstallDir>
+    <AtasInstallDir Condition="'$(AtasInstallDir)' == '' and Exists('C:\Program Files (x86)\ATAS X\ATAS.Indicators.dll')">C:\Program Files (x86)\ATAS X</AtasInstallDir>
+    <AtasInstallDir Condition="'$(AtasInstallDir)' == '' and Exists('$(LOCALAPPDATA)\ATAS X\ATAS.Indicators.dll')">$(LOCALAPPDATA)\ATAS X</AtasInstallDir>
     <AtasInstallDir Condition="'$(AtasInstallDir)' == '' and Exists('C:\Program Files (x86)\ATAS Platform\ATAS.Indicators.dll')">C:\Program Files (x86)\ATAS Platform</AtasInstallDir>
     <AtasInstallDir Condition="'$(AtasInstallDir)' == '' and Exists('C:\Program Files\ATAS Platform\ATAS.Indicators.dll')">C:\Program Files\ATAS Platform</AtasInstallDir>
     <AtasInstallDir Condition="'$(AtasInstallDir)' == '' and Exists('$(LOCALAPPDATA)\ATAS Platform\ATAS.Indicators.dll')">$(LOCALAPPDATA)\ATAS Platform</AtasInstallDir>

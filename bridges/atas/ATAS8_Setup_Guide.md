@@ -1,44 +1,32 @@
-# Tredfolio × ATAS 8 Open-Source Read-Only Bridge Guide
-# Tredfolio × ATAS 8 官方开源只读桥接安装指引（v1.0）
+# Tredfolio × ATAS 8 / ATAS X Official Read-Only Bridge Guide (v1.0)
+# Tredfolio × ATAS 8 / ATAS X 官方开源只读桥接安装指引（免编译直装版）
 
 > **100% Read-Only · Zero Order APIs · Zero Passwords · 100% Local**  
 > 本插件严格继承 `ATAS.Indicators.Indicator` 只读观测层，**不含任何下单/改单/撤单/平仓函数**，不联网、不收集账号密码，仅向本机 `%LOCALAPPDATA%\TradingNotes\BridgeInbox\` 写入标准 UTF-8 JSON 文件。
 
 ---
 
-## 1. 适用版本 / Supported Versions
-- **主要适配**：**ATAS 8**（`8.0.12` / `8.0.14` / `8.0.15` 及后续 8.x 版本，自动兼容 `.NET 8` 与 `.NET 10` 运行时）。
-- **如果使用的是 ATAS v6 / v7**：如双击编译时提示接口差异，请把报错截图发给 `support@tredfolio.com`（或发给作者微信），我们当天出对应版本的适配补丁！
+## 方法 A：免编译直接安装现成 `.dll`（推荐，普通交易员 30 秒搞定！）
+
+本压缩包已内置官方预编译成品 **`Tredfolio_ATASBridge.dll`**（已在实机 **ATAS X 8.0.16 / .NET 10** 实测通过，**无需安装 .NET SDK 或任何开发工具**）：
+
+1. **导入 `.dll` 插件（二选一）**：
+   - **最简方式**：在 ATAS X 任意图表打开 **Indicators（指标）** 窗口 → 点击左下角 **「Add custom indicator（添加自定义指标）」** → 选择本文件夹里的 **`Tredfolio_ATASBridge.dll`**；
+   - **手动目录方式**：按 `Win + R` 输入 `%APPDATA%\ATAS X\Indicators` 回车（经典版 ATAS 8 为 `%APPDATA%\ATAS\Indicators`），把 **`Tredfolio_ATASBridge.dll`** 复制进去。
+2. **挂到图表并绑定账户（关键一步！）**：
+   - 在任意图表打开 **Indicators → Custom**，添加 **`Tredfolio Read-Only Bridge (ATAS 8)`**；
+   - **务必打开当前图表顶部的「Chart Trader（图表交易面板）」并在下拉框选中你的交易账户**（否则 ATAS 不会向指标提供账户成交，只会生成占位文件 `orders_atas_ATAS_DEFAULT.json`）。
+3. **自动同步完成**：
+   - 打开 **Tredfolio 桌面端**，订单、实时买卖报价与图表 K 线将自动进入本地同步池（可点「打开通用同步目录」查看生成的 `orders_atas_<你的账户名>.json`）。
 
 ---
 
-## 2. 安装步骤（2 分钟完成）/ Quick Install
-
-### 方法 A：一键自动编译并安装（推荐）
-1. 确保本机已安装 **ATAS 8** 与免费 [.NET 8 / 10 SDK](https://dotnet.microsoft.com/download)。
-2. 解压后，直接双击 **`Compile_ATAS8_Bridge.cmd`**：
-   - 脚本会自动定位你电脑上的 `ATAS Platform\ATAS.Indicators.dll`；
-   - 自动检测 ATAS 8 的 `.NET` 运行时版本并编译生成 `Tredfolio_ATASBridge.dll`；
-   - 自动把 `.dll` 复制到 `%USERPROFILE%\Documents\ATAS\Indicators\` 与 `%APPDATA%\ATAS\Indicators\`。
-3. 重启 **ATAS 8**，在任意图表上打开 **Indicators（指标）→ Custom → Tredfolio Read-Only Bridge (ATAS 8)** 添加即可。
-4. 打开 **Tredfolio 桌面端**，无需任何额外配置——订单、实时报价和图表 K 线会自动进入本地同步池！
-
-### 方法 B：交给你的 AI 助手手把手引导（零技术门槛）
-如果你不熟悉编译步骤，直接把本文件夹里的 **`Tredfolio_ATASBridge.cs`** 和 **`ATAS8_Setup_Guide.md`** 丢给你的 ChatGPT / Claude / DeepSeek / Cursor，让 AI 一步步引导你在本机跑完 `Compile_ATAS8_Bridge.cmd` 即可。
+## 方法 B：审计源码 & 自编译（适合开发者或旧版 ATAS 6/7）
+- 完整 100% 开源 MIT 源码见同目录 **`Tredfolio_ATASBridge.cs`**，你可以逐行检查确认零下单 API；
+- 如需针对其他 ATAS 版本自编译，装好 `.NET SDK` 后直接双击 **`Compile_ATAS8_Bridge.cmd`** 即可自动识别 `ATAS X` / `ATAS Platform` 编译安装；
+- 如使用 ATAS v6/v7 遇到兼容提示，可把 ATAS 安装目录里的 `ATAS.Indicators.dll` 发邮件至 `support@tredfolio.com`，我们为您免费编译适配版。
 
 ---
 
-## 3. 自营考核（Prop Firm）受限账号备选方案
-极少数自营考核定制版 ATAS 账号可能会禁用第三方自定义 `.dll` 指标。如遇到此情况：
-- 直接在 ATAS 的 **Statistics / Trades** 面板导出历史成交 **CSV**，在 Tredfolio 内点击「**订单同步与合组 → 导入文件**」即可免插件一键入账！
-
----
-
-## 4. 同步内容说明 / What Gets Synced Locally
-| 本地目录 (`%LOCALAPPDATA%\TradingNotes\BridgeInbox\`) | 协议 | 用途 |
-| :--- | :--- | :--- |
-| `orders\orders_atas_<Account>.json` | `TradingNotes.OrderBridge.v1` | FIFO 撮合平仓回合、开仓持仓、净盈亏与自动模拟盘识别 (`Sim/Demo/Replay`) |
-| `quotes\quotes_atas_<Account>.json` | `TradingNotes.QuoteFeed.v1` | 节流实时报价，驱动 Tredfolio 虚空做单止盈/止损自动判定 |
-| `bars\bars_atas_<Symbol>_<TF>.json` | `TradingNotes.LiveBars.v1` | 图表 OHLC K 线缓存，驱动免截图回放与 18ms 历史形态匹配 |
-
-如有任何编译提示或 ATAS v6/v7 适配需求，欢迎随时反馈：`support@tredfolio.com`
+## 备选方案（自营考核受限账号）
+个别 Prop Firm 定制版 ATAS 可能禁用第三方 `.dll` 指标，此时直接在 ATAS 的 **Statistics / Trades** 导出 CSV，进 Tredfolio「**订单同步与合组 → 导入文件**」即可免插件一键入账。

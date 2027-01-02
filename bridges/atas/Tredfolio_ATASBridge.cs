@@ -213,6 +213,12 @@ namespace Tredfolio.Bridges.ATAS
             TryExportOrders(force: true);
         }
 
+        protected override void OnPortfolioSelected(Portfolio portfolio)
+        {
+            base.OnPortfolioSelected(portfolio);
+            TryExportOrders(force: true);
+        }
+
         // ====================================================================
         // 1. Orders Export (TradingNotes.OrderBridge.v1) — FIFO Round-Trip
         // ====================================================================
@@ -493,18 +499,24 @@ namespace Tredfolio.Bridges.ATAS
                 var broker = ResolveBrokerName(TradingManager);
                 var accountId = ResolveAccountId(TradingManager);
                 var tickSize = ResolveTickSize();
-                var digits = ResolvePriceDigits(tickSize);
+                var digits = ResolvePriceDigits(tickSize, TradingManager);
                 var last = (double)candle.Close;
+
+                var secBid = TradingManager?.Security != null ? (double)ReadDecimalProp(TradingManager.Security, "BestBidPrice") : 0d;
+                var secAsk = TradingManager?.Security != null ? (double)ReadDecimalProp(TradingManager.Security, "BestAskPrice") : 0d;
+                var bid = secBid > 0 ? secBid : last;
+                var ask = secAsk > 0 ? secAsk : last;
+                var spreadPts = (tickSize > 0 && ask > bid) ? (int)Math.Round((ask - bid) / (double)tickSize) : 0;
 
                 var snap = new QuoteSnapshot
                 {
                     Symbol = symbol,
                     Broker = broker,
-                    Bid = last,
-                    Ask = last,
+                    Bid = bid,
+                    Ask = ask,
                     High = (double)Math.Max(_minuteHigh, candle.High),
                     Low = (double)(_minuteLow > 0 ? Math.Min(_minuteLow, candle.Low) : candle.Low),
-                    SpreadPoints = 0,
+                    SpreadPoints = spreadPts,
                     Digits = digits,
                     UpdatedLocal = DateTime.Now
                 };
@@ -738,7 +750,13 @@ namespace Tredfolio.Bridges.ATAS
 
         private static bool DetectIsDemoAccount(string accountId, string broker, object? portfolio)
         {
-            var joined = (accountId + " " + broker + " " + (portfolio != null ? ReadStringProp(portfolio, "Name", "AccountName", "Description") : "")).ToLowerInvariant();
+            if (portfolio != null)
+            {
+                var isRealObj = ReadObjProp(portfolio, "IsRealAccount");
+                if (isRealObj is bool isReal)
+                    return !isReal;
+            }
+            var joined = (accountId + " " + broker + " " + (portfolio != null ? ReadStringProp(portfolio, "AccountKind", "DepoName", "Name", "AccountName") : "")).ToLowerInvariant();
             if (joined.Contains("sim") || joined.Contains("demo") || joined.Contains("replay") || joined.Contains("paper") || joined.Contains("test"))
                 return true;
             return false;
@@ -749,6 +767,11 @@ namespace Tredfolio.Bridges.ATAS
             if (InstrumentInfo != null)
             {
                 var ts = ReadDecimalProp(InstrumentInfo, "TickSize", "OriginalTickSize");
+                if (ts > 0) return ts;
+            }
+            if (TradingManager?.Security != null)
+            {
+                var ts = ReadDecimalProp(TradingManager.Security, "TickSize");
                 if (ts > 0) return ts;
             }
             return 0.01m;
@@ -769,8 +792,14 @@ namespace Tredfolio.Bridges.ATAS
             return 0m;
         }
 
-        private static int ResolvePriceDigits(decimal tickSize)
+        private static int ResolvePriceDigits(decimal tickSize, ITradingManager? tm = null)
         {
+            if (tm?.Security != null)
+            {
+                var d = (int)ReadDecimalProp(tm.Security, "Digits");
+                if (d >= 0 && d <= 8 && ReadObjProp(tm.Security, "Digits") != null)
+                    return d;
+            }
             if (tickSize <= 0) return 2;
             var s = tickSize.ToString("0.########", CultureInfo.InvariantCulture);
             var idx = s.IndexOf('.');
